@@ -5,13 +5,16 @@ import {
   ArrowRight,
   Calendar,
   Flame,
+  Mail,
   MapPin,
+  MessageCircle,
+  Phone,
   Play,
   Snowflake,
   X,
 } from "lucide-react";
 import type { PricingStatus } from "@/lib/db";
-import { TRIP_INFO } from "@/lib/trip-data";
+import { ENQUIRY_CONTACT, TRIP_INFO } from "@/lib/trip-data";
 
 export default function HeroSection({
   pricing,
@@ -122,6 +125,38 @@ export default function HeroSection({
                 Watch Trip Video
               </button>
             </div>
+
+            {/* Highlighted Top Enquiry / Trip Discussion Bar */}
+            <div className="mt-5 rounded-xl border border-amber-300/40 bg-[#0C1B2A]/75 p-3.5 backdrop-blur-md">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+                For Enquiry &amp; Trip Discussion
+              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-bold">
+                <a
+                  href={ENQUIRY_CONTACT.phoneHref}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-[#0C1B2A] transition hover:bg-amber-50"
+                >
+                  <Phone className="h-3.5 w-3.5 text-[#EA580C]" />
+                  {ENQUIRY_CONTACT.phoneDisplay}
+                </a>
+                <a
+                  href={ENQUIRY_CONTACT.whatsappHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F766E] px-3 py-1.5 text-white transition hover:bg-[#115E59]"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  WhatsApp
+                </a>
+                <a
+                  href={ENQUIRY_CONTACT.emailHref}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-white transition hover:bg-white/20"
+                >
+                  <Mail className="h-3.5 w-3.5 text-sky-300" />
+                  <span className="break-all">{ENQUIRY_CONTACT.email}</span>
+                </a>
+              </div>
+            </div>
           </div>
 
           {/* Right Crisp Package Pricing Card */}
@@ -196,6 +231,16 @@ export default function HeroSection({
                 Proceed to Payment &amp; Register
                 <ArrowRight className="h-4 w-4" />
               </a>
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-950">
+                <span>Trip Discussion?</span>
+                <a
+                  href={ENQUIRY_CONTACT.phoneHref}
+                  className="font-extrabold text-[#EA580C] hover:underline"
+                >
+                  {ENQUIRY_CONTACT.phoneDisplay}
+                </a>
+              </div>
             </div>
           </div>
         </div>
