@@ -3,7 +3,23 @@ export const PRICING_RULES = {
   earlyBirdPrice: 3999,
   regularOfferPrice: 4200,
   earlyBirdLimit: 50,
+  earlyBirdUiOffset: 17,
 } as const;
+
+/** Compute UI display values for Early Bird slot progress, including baseline UI offset. */
+export function getEarlyBirdDisplayStats(
+  confirmedSlots: number,
+  earlyBirdLimit: number
+) {
+  const limit = Math.max(1, earlyBirdLimit);
+  const booked = Math.min(
+    Math.max(0, confirmedSlots) + PRICING_RULES.earlyBirdUiOffset,
+    limit
+  );
+  const remaining = Math.max(0, limit - booked);
+  const progressPct = Math.min(100, Math.round((booked / limit) * 100));
+  return { booked, remaining, progressPct };
+}
 
 export const TRIP_INFO = {
   brand: "SAFARNAMA",

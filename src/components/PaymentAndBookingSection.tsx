@@ -23,7 +23,11 @@ import {
   Users,
 } from "lucide-react";
 import type { PricingStatus } from "@/lib/db";
-import { CONFIRMATION_LINES, ENQUIRY_CONTACT } from "@/lib/trip-data";
+import {
+  CONFIRMATION_LINES,
+  ENQUIRY_CONTACT,
+  getEarlyBirdDisplayStats,
+} from "@/lib/trip-data";
 
 export interface UpiConfig {
   pa: string;
@@ -313,6 +317,9 @@ export default function PaymentAndBookingSection({
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
+  const { booked: displayBooked, progressPct: displayProgressPct } =
+    getEarlyBirdDisplayStats(pricing.confirmedSlots, pricing.earlyBirdLimit);
+
   return (
     <section className="border-t border-slate-200 bg-[#F3F6FA] py-14 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -353,8 +360,7 @@ export default function PaymentAndBookingSection({
             <div className="w-full rounded-xl border border-slate-200 bg-slate-50 p-4 lg:w-80">
               <div className="flex items-center justify-between text-xs font-bold">
                 <span className="text-[#0C1B2A]">
-                  {Math.min(pricing.confirmedSlots, pricing.earlyBirdLimit)}/
-                  {pricing.earlyBirdLimit} Early Bird Slots Booked
+                  {displayBooked}/{pricing.earlyBirdLimit} Early Bird Slots Booked
                 </span>
                 <button
                   type="button"
@@ -370,10 +376,7 @@ export default function PaymentAndBookingSection({
                 <div
                   className="h-full rounded-full bg-[#0284C7] transition-all duration-500"
                   style={{
-                    width: `${Math.min(
-                      100,
-                      Math.round((pricing.confirmedSlots / pricing.earlyBirdLimit) * 100)
-                    )}%`,
+                    width: `${displayProgressPct}%`,
                   }}
                 />
               </div>

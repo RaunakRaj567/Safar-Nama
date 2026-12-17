@@ -2,8 +2,14 @@
 
 import { ArrowRight } from "lucide-react";
 import type { PricingStatus } from "@/lib/db";
+import { getEarlyBirdDisplayStats } from "@/lib/trip-data";
 
 export default function MobileStickyBar({ pricing }: { pricing: PricingStatus }) {
+  const { booked } = getEarlyBirdDisplayStats(
+    pricing.confirmedSlots,
+    pricing.earlyBirdLimit
+  );
+
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-4 py-2.5 text-[#0C1B2A] shadow-[0_-4px_20px_rgba(12,27,42,0.08)] backdrop-blur-md md:hidden">
       <div className="mx-auto flex max-w-md items-center justify-between gap-3">
@@ -20,8 +26,7 @@ export default function MobileStickyBar({ pricing }: { pricing: PricingStatus })
             </span>
           </div>
           <p className="text-[11px] font-semibold text-[#0F766E]">
-            {Math.min(pricing.confirmedSlots, pricing.earlyBirdLimit)}/
-            {pricing.earlyBirdLimit} Early Bird Slots
+            {booked}/{pricing.earlyBirdLimit} Early Bird Slots
           </p>
         </div>
         <a

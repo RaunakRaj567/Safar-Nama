@@ -14,7 +14,11 @@ import {
   X,
 } from "lucide-react";
 import type { PricingStatus } from "@/lib/db";
-import { ENQUIRY_CONTACT, TRIP_INFO } from "@/lib/trip-data";
+import {
+  ENQUIRY_CONTACT,
+  getEarlyBirdDisplayStats,
+  TRIP_INFO,
+} from "@/lib/trip-data";
 
 export default function HeroSection({
   pricing,
@@ -23,9 +27,9 @@ export default function HeroSection({
 }) {
   const [reelOpen, setReelOpen] = useState(false);
 
-  const progressPct = Math.min(
-    100,
-    Math.round((pricing.confirmedSlots / pricing.earlyBirdLimit) * 100)
+  const { booked, remaining, progressPct } = getEarlyBirdDisplayStats(
+    pricing.confirmedSlots,
+    pricing.earlyBirdLimit
   );
 
   return (
@@ -207,12 +211,11 @@ export default function HeroSection({
               <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
                 <div className="flex items-center justify-between text-xs font-bold">
                   <span className="text-[#0C1B2A]">
-                    {Math.min(pricing.confirmedSlots, pricing.earlyBirdLimit)}/
-                    {pricing.earlyBirdLimit} Early Bird Slots Booked
+                    {booked}/{pricing.earlyBirdLimit} Early Bird Slots Booked
                   </span>
                   <span className="text-[#EA580C]">
                     {pricing.isEarlyBirdActive
-                      ? `${pricing.earlyBirdRemaining} left`
+                      ? `${remaining} left`
                       : "Ended"}
                   </span>
                 </div>
