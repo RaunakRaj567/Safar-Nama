@@ -148,9 +148,24 @@ declare global {
   var __safarnamaPgReady: Promise<void> | undefined;
 }
 
+function boundedFetch(
+  input: RequestInfo | URL,
+  init?: RequestInit
+): Promise<Response> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 3500);
+  return fetch(input, {
+    ...init,
+    signal: init?.signal ?? controller.signal,
+  }).finally(() => clearTimeout(timeoutId));
+}
+
 function tryGetNetlifyStore(): Store | null {
   try {
-    return getStore({ name: "safarnama", consistency: "strong" });
+    return getStore({
+      name: "safarnama",
+      fetch: boundedFetch as typeof fetch,
+    });
   } catch {
     return null;
   }
@@ -285,10 +300,22 @@ export function getPersistenceMode(): PersistenceMode {
 async function blobsReadIndex(
   store: Store
 ): Promise<{ rows: StoredMetaRow[]; etag?: string }> {
-  const res = await store.getWithMetadata(BLOB_INDEX_KEY, {
-    type: "json",
-    consistency: "strong",
-  });
+  let res: { data: unknown; etag?: string } | null = null;
+  try {
+    res = await store.getWithMetadata(BLOB_INDEX_KEY, {
+      type: "json",
+      consistency: "strong",
+    });
+  } catch (err) {
+    if (err instanceof Error && err.name === "BlobsConsistencyError") {
+      res = await store.getWithMetadata(BLOB_INDEX_KEY, {
+        type: "json",
+        consistency: "eventual",
+      });
+    } else {
+      throw err;
+    }
+  }
   if (!res || !Array.isArray(res.data)) {
     return { rows: [], etag: res?.etag };
   }
@@ -987,10 +1014,22 @@ export async function getRegistrationScreenshot(
 
   const blobStore = tryGetNetlifyStore();
   if (blobStore) {
-    const data = (await blobStore.get(`screenshots/${id}`, {
-      type: "json",
-      consistency: "strong",
-    })) as { mime?: string; base64?: string } | null;
+    let data: { mime?: string; base64?: string } | null = null;
+    try {
+      data = (await blobStore.get(`screenshots/${id}`, {
+        type: "json",
+        consistency: "strong",
+      })) as { mime?: string; base64?: string } | null;
+    } catch (err) {
+      if (err instanceof Error && err.name === "BlobsConsistencyError") {
+        data = (await blobStore.get(`screenshots/${id}`, {
+          type: "json",
+          consistency: "eventual",
+        })) as { mime?: string; base64?: string } | null;
+      } else {
+        throw err;
+      }
+    }
     if (!data?.base64) return null;
     return {
       mime: data.mime || "image/jpeg",

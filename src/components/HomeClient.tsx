@@ -29,6 +29,12 @@ export default function HomeClient({
       const res = await fetch("/api/pricing-status", { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
+      if (
+        typeof data?.currentUnitPrice !== "number" ||
+        typeof data?.confirmedSlots !== "number"
+      ) {
+        return;
+      }
       setPricing({
         originalPrice: data.originalPrice,
         earlyBirdPrice: data.earlyBirdPrice,
@@ -36,11 +42,11 @@ export default function HomeClient({
         earlyBirdLimit: data.earlyBirdLimit,
         confirmedSlots: data.confirmedSlots,
         earlyBirdRemaining: data.earlyBirdRemaining,
-        isEarlyBirdActive: data.isEarlyBirdActive,
+        isEarlyBirdActive: Boolean(data.isEarlyBirdActive),
         currentUnitPrice: data.currentUnitPrice,
         saveAmount: data.saveAmount,
-        activeTier: data.activeTier,
-        pendingCount: data.pendingCount,
+        activeTier: data.activeTier === "regular" ? "regular" : "early_bird",
+        pendingCount: Number(data.pendingCount ?? 0),
       });
     } catch {
       // ignore transient poll errors
@@ -48,6 +54,7 @@ export default function HomeClient({
   }, []);
 
   useEffect(() => {
+    void refreshPricing();
     const timer = setInterval(() => {
       void refreshPricing();
     }, 20000);

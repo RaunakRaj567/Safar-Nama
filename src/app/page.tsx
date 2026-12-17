@@ -1,10 +1,22 @@
 import HomeClient from "@/components/HomeClient";
-import { getPricingStatus } from "@/lib/db";
+import type { PricingStatus } from "@/lib/db";
+import { PRICING_RULES } from "@/lib/trip-data";
 
-export const dynamic = "force-dynamic";
+export default function HomePage() {
+  const initialPricing: PricingStatus = {
+    originalPrice: PRICING_RULES.originalPrice,
+    earlyBirdPrice: PRICING_RULES.earlyBirdPrice,
+    regularOfferPrice: PRICING_RULES.regularOfferPrice,
+    earlyBirdLimit: PRICING_RULES.earlyBirdLimit,
+    confirmedSlots: 0,
+    earlyBirdRemaining: PRICING_RULES.earlyBirdLimit,
+    isEarlyBirdActive: true,
+    currentUnitPrice: PRICING_RULES.earlyBirdPrice,
+    saveAmount: PRICING_RULES.originalPrice - PRICING_RULES.earlyBirdPrice,
+    activeTier: "early_bird",
+    pendingCount: 0,
+  };
 
-export default async function HomePage() {
-  const initialPricing = await getPricingStatus();
   const upi = {
     pa: process.env.UPI_ID?.trim() || "rajan123444@ibl",
     pn: process.env.UPI_PAYEE_NAME?.trim() || "RAJNISH KUMAR",
