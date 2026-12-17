@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
-import { getPricingStatus, listRegistrations } from "@/lib/db";
+import { getPersistenceMode, getPricingStatus, listRegistrations } from "@/lib/db";
 import { isGoogleDriveConfigured, isGoogleSheetsConfigured } from "@/lib/google-sync";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +25,7 @@ export async function GET(req: NextRequest) {
         registrations,
         pricingStatus,
         integrations: {
+          persistenceMode: getPersistenceMode(),
           sheetsConfigured: isGoogleSheetsConfigured(),
           driveConfigured: isGoogleDriveConfigured(),
         },

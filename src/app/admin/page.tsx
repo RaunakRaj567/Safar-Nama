@@ -36,6 +36,7 @@ export default function AdminPage() {
   const [registrations, setRegistrations] = useState<RegistrationPublicRecord[]>([]);
   const [pricing, setPricing] = useState<PricingStatus | null>(null);
   const [integrations, setIntegrations] = useState({
+    persistenceMode: "sqlite",
     sheetsConfigured: false,
     driveConfigured: false,
   });
@@ -69,7 +70,11 @@ export default function AdminPage() {
       setRegistrations(data.registrations || []);
       setPricing(data.pricingStatus || null);
       setIntegrations(
-        data.integrations || { sheetsConfigured: false, driveConfigured: false }
+        data.integrations || {
+          persistenceMode: "sqlite",
+          sheetsConfigured: false,
+          driveConfigured: false,
+        }
       );
     } finally {
       setLoadingData(false);
@@ -347,6 +352,19 @@ export default function AdminPage() {
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
         {/* Summary Stats */}
+        {integrations.persistenceMode !== "postgres" && (
+          <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <span>
+              <strong>Database Notice ({integrations.persistenceMode}):</strong>{" "}
+              No PostgreSQL <code>DATABASE_URL</code> is configured. On
+              Netlify/Vercel serverless hosting, temporary storage resets across
+              cold starts—add a free Neon or Supabase <code>DATABASE_URL</code>{" "}
+              in Environment Variables for permanent storage.
+            </span>
+          </div>
+        )}
+
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           <div className="rounded-2xl border border-sky-200 bg-white p-4 shadow-sm">
             <p className="text-[11px] font-bold uppercase text-slate-500">
