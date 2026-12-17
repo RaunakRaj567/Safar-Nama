@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   ADMIN_COOKIE_NAME,
+  ADMIN_SESSION_SECONDS,
   createAdminToken,
   verifyAdminCredentials,
 } from "@/lib/auth";
@@ -30,13 +31,17 @@ export async function POST(req: NextRequest) {
       req.nextUrl.protocol === "https:";
 
     const token = await createAdminToken(username.trim());
-    const res = NextResponse.json({ ok: true, username: username.trim() });
+    const expiresAt = Date.now() + ADMIN_SESSION_SECONDS * 1000;
+    const res = NextResponse.json(
+      { ok: true, username: username.trim(), expiresAt },
+      { headers: { "Cache-Control": "no-store" } }
+    );
     res.cookies.set(ADMIN_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",
       secure: isHttps,
       path: "/",
-      maxAge: 60 * 60 * 12,
+      maxAge: ADMIN_SESSION_SECONDS,
     });
     return res;
   } catch {

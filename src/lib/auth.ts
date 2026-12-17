@@ -3,6 +3,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
 export const ADMIN_COOKIE_NAME = "safarnama_admin_session";
+export const ADMIN_SESSION_SECONDS = 180; // 3 minutes strict session lifetime
 
 function getJwtSecret(): Uint8Array {
   const secret =
@@ -28,23 +29,32 @@ export async function createAdminToken(username: string): Promise<string> {
   return new SignJWT({ sub: username, role: "admin" })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("12h")
+    .setExpirationTime(`${ADMIN_SESSION_SECONDS}s`)
     .sign(getJwtSecret());
 }
 
-export async function verifyAdminToken(token: string): Promise<{ username: string } | null> {
+export async function verifyAdminToken(
+  token: string
+): Promise<{ username: string; expiresAt: number } | null> {
   try {
     const { payload } = await jwtVerify(token, getJwtSecret());
     if (payload.role !== "admin" || typeof payload.sub !== "string") {
       return null;
     }
-    return { username: payload.sub };
+    const expiresAt =
+      typeof payload.exp === "number"
+        ? payload.exp * 1000
+        : Date.now() + ADMIN_SESSION_SECONDS * 1000;
+    return { username: payload.sub, expiresAt };
   } catch {
     return null;
   }
 }
 
-export async function getAdminSession(): Promise<{ username: string } | null> {
+export async function getAdminSession(): Promise<{
+  username: string;
+  expiresAt: number;
+} | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
   if (!token) return null;

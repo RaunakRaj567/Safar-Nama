@@ -24,6 +24,8 @@ export default function AdminPage() {
   const [checkingSession, setCheckingSession] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
   const [adminUser, setAdminUser] = useState("");
+  const [expiresAt, setExpiresAt] = useState<number | null>(null);
+  const [remainingSecs, setRemainingSecs] = useState<number>(180);
 
   // Login state
   const [username, setUsername] = useState("");
@@ -62,6 +64,7 @@ export default function AdminPage() {
       );
       if (res.status === 401) {
         setAuthenticated(false);
+        setExpiresAt(null);
         return;
       }
       if (!res.ok) return;
@@ -80,15 +83,49 @@ export default function AdminPage() {
     }
   }, [statusFilter, searchQuery]);
 
+  const terminateAndGoHome = useCallback(async () => {
+    try {
+      await fetch("/api/admin/logout", { method: "POST", keepalive: true });
+    } catch {
+      // ignore network error during exit
+    }
+    setAuthenticated(false);
+    setExpiresAt(null);
+    setSelected(null);
+    window.location.replace("/");
+  }, []);
+
   useEffect(() => {
     fetch("/api/admin/session", { cache: "no-store" })
       .then((r) => r.json())
       .then((data) => {
-        setAuthenticated(Boolean(data.authenticated));
+        const isAuth = Boolean(data.authenticated);
+        setAuthenticated(isAuth);
         setAdminUser(data.username || "");
+        setExpiresAt(
+          isAuth && typeof data.expiresAt === "number"
+            ? data.expiresAt
+            : null
+        );
       })
       .finally(() => setCheckingSession(false));
   }, []);
+
+  useEffect(() => {
+    if (!authenticated || !expiresAt) return;
+
+    const updateTimer = () => {
+      const secs = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
+      setRemainingSecs(secs);
+      if (secs <= 0) {
+        void terminateAndGoHome();
+      }
+    };
+
+    updateTimer();
+    const interval = setInterval(updateTimer, 1000);
+    return () => clearInterval(interval);
+  }, [authenticated, expiresAt, terminateAndGoHome]);
 
   useEffect(() => {
     if (authenticated) {
@@ -113,6 +150,10 @@ export default function AdminPage() {
       }
       setAuthenticated(true);
       setAdminUser(data.username);
+      setExpiresAt(
+        typeof data.expiresAt === "number" ? data.expiresAt : Date.now() + 180_000
+      );
+      setRemainingSecs(180);
       setPassword("");
     } catch {
       setLoginError("Login failed. Check connection.");
@@ -122,9 +163,7 @@ export default function AdminPage() {
   }
 
   async function handleLogout() {
-    await fetch("/api/admin/logout", { method: "POST" });
-    setAuthenticated(false);
-    setSelected(null);
+    await terminateAndGoHome();
   }
 
   async function handleVerify(id: string, allowGraceOverride = false) {
@@ -318,7 +357,11 @@ export default function AdminPage() {
       {/* Top Bar */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#081529] text-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-          <a href="/" className="flex items-center gap-3 hover:opacity-90">
+          <button
+            type="button"
+            onClick={() => void terminateAndGoHome()}
+            className="flex items-center gap-3 text-left hover:opacity-90"
+          >
             <ShieldCheck className="h-6 w-6 text-sky-400" />
             <div>
               <h1 className="text-sm font-extrabold sm:text-base">
@@ -328,17 +371,30 @@ export default function AdminPage() {
                 Signed in as {adminUser}
               </p>
             </div>
-          </a>
+          </button>
 
           <div className="flex items-center gap-2">
-            <a
-              href="/"
+            <span
+              title="Auto-logout countdown"
+              className={`hidden items-center gap-1 rounded-xl border px-2.5 py-1.5 font-mono text-xs font-bold sm:inline-flex ${
+                remainingSecs <= 30
+                  ? "border-rose-400/50 bg-rose-500/20 text-rose-200"
+                  : "border-white/15 bg-white/5 text-sky-200"
+              }`}
+            >
+              <Clock className="h-3.5 w-3.5" />
+              {Math.floor(remainingSecs / 60)}:
+              {String(remainingSecs % 60).padStart(2, "0")}
+            </span>
+            <button
+              type="button"
+              onClick={() => void terminateAndGoHome()}
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-sky-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 transition hover:bg-sky-400"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Main Website</span>
               <span className="sm:hidden">Site</span>
-            </a>
+            </button>
             <button
               type="button"
               onClick={handleLogout}

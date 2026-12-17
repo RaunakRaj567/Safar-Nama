@@ -54,6 +54,10 @@ export default function HomeClient({
   }, []);
 
   useEffect(() => {
+    // Terminate any active admin session whenever the user visits the main website
+    fetch("/api/admin/logout", { method: "POST", keepalive: true }).catch(
+      () => undefined
+    );
     void refreshPricing();
     const timer = setInterval(() => {
       void refreshPricing();

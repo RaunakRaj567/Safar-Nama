@@ -79,8 +79,11 @@ export default function HeroSection({
               </span>
             </div>
 
-            {/* Real Photo Strip */}
-            <div className="mt-6 inline-flex items-center gap-3 rounded-2xl bg-[#0C1B2A]/55 p-2 pr-4 backdrop-blur-sm">
+            {/* Real Photo Strip — Links to Gallery */}
+            <a
+              href="#gallery"
+              className="group mt-6 inline-flex items-center gap-3 rounded-2xl border border-white/15 bg-[#0C1B2A]/60 p-2 pr-4 backdrop-blur-sm transition hover:border-sky-300/60 hover:bg-[#0C1B2A]/80"
+            >
               <div className="flex -space-x-2.5">
                 {[
                   { src: "/images/sissu-valley.jpeg", alt: "Sissu Valley" },
@@ -92,7 +95,7 @@ export default function HeroSection({
                     key={thumb.src}
                     src={thumb.src}
                     alt={thumb.alt}
-                    className="h-10 w-10 rounded-full border-2 border-white/80 object-cover shadow-md"
+                    className="h-10 w-10 rounded-full border-2 border-white/80 object-cover shadow-md transition group-hover:scale-105"
                   />
                 ))}
               </div>
@@ -100,11 +103,11 @@ export default function HeroSection({
                 <p className="font-bold text-white">
                   Solang • Atal Tunnel • Sissu • Hadimba
                 </p>
-                <p className="text-slate-200">
-                  Real Manali snow views &amp; wooden hotel rooms
+                <p className="text-slate-200 group-hover:text-sky-200">
+                  Real Manali snow views &amp; wooden hotel rooms →
                 </p>
               </div>
-            </div>
+            </a>
 
             {/* CTAs */}
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
