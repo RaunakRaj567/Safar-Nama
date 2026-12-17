@@ -16,6 +16,15 @@ export const TRIP_INFO = {
     "Get ready for an unforgettable journey filled with breathtaking mountain views, snow adventures, scenic landscapes, music, bonfire and lots of beautiful memories!",
 } as const;
 
+export const ENQUIRY_CONTACT = {
+  phoneDisplay: "+91 6206153480",
+  phoneHref: "tel:+916206153480",
+  whatsappHref:
+    "https://wa.me/916206153480?text=Hi%20Safarnama%2C%20I%20have%20an%20enquiry%20regarding%20the%20Manali%20Winter%20Trip.",
+  email: "kumarbgsrajnish1@gmail.com",
+  emailHref: "mailto:kumarbgsrajnish1@gmail.com?subject=Safarnama%20Manali%20Trip%20Enquiry",
+} as const;
+
 export interface ItineraryDay {
   day: string;
   date: string;

@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Mountain, ShieldCheck, Ticket } from "lucide-react";
+import { Mail, MessageCircle, Mountain, Phone, ShieldCheck, Ticket } from "lucide-react";
 import type { PricingStatus } from "@/lib/db";
+import { ENQUIRY_CONTACT } from "@/lib/trip-data";
 import GallerySection from "./GallerySection";
 import HeroSection from "./HeroSection";
 import InclusionsSection from "./InclusionsSection";
@@ -71,6 +72,52 @@ export default function HomeClient({
           upi={upi}
           onPricingRefresh={refreshPricing}
         />
+
+        {/* Highlighted Enquiry Contact Section */}
+        <section className="border-t border-amber-200 bg-gradient-to-r from-[#FFFBEB] via-[#FEF3C7]/70 to-[#FFF7ED] py-10">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="flex flex-col gap-5 rounded-2xl border-2 border-[#EA580C]/30 bg-white p-6 shadow-md sm:flex-row sm:items-center sm:justify-between sm:p-7">
+              <div>
+                <span className="inline-block rounded-md bg-[#EA580C] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">
+                  For Enquiry Contact
+                </span>
+                <h2 className="mt-2 font-serif text-xl font-bold text-[#0C1B2A] sm:text-2xl">
+                  Have Questions About the Manali Winter Trip?
+                </h2>
+                <p className="mt-1 text-xs text-slate-600 sm:text-sm">
+                  Call, WhatsApp, or email our trip coordinator directly for
+                  seat availability, pickup, or payment help.
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-2.5 sm:min-w-[290px]">
+                <a
+                  href={ENQUIRY_CONTACT.phoneHref}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#0C1B2A] px-4 py-2.5 text-sm font-extrabold text-white shadow-xs transition hover:bg-[#162C44]"
+                >
+                  <Phone className="h-4 w-4 text-amber-300" />
+                  {ENQUIRY_CONTACT.phoneDisplay}
+                </a>
+                <a
+                  href={ENQUIRY_CONTACT.whatsappHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#115E59]"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  WhatsApp Enquiry ({ENQUIRY_CONTACT.phoneDisplay})
+                </a>
+                <a
+                  href={ENQUIRY_CONTACT.emailHref}
+                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-xs font-bold text-amber-950 transition hover:bg-amber-100"
+                >
+                  <Mail className="h-4 w-4 text-[#EA580C]" />
+                  {ENQUIRY_CONTACT.email}
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
       <footer className="bg-[#0C1B2A] py-10 text-slate-300">
@@ -85,6 +132,9 @@ export default function HomeClient({
               </p>
               <p className="text-xs text-slate-400">
                 22nd – 25th January • Ex-LPU, Jalandhar
+              </p>
+              <p className="mt-1 text-xs font-semibold text-amber-300">
+                Enquiry: {ENQUIRY_CONTACT.phoneDisplay} • {ENQUIRY_CONTACT.email}
               </p>
             </div>
           </div>

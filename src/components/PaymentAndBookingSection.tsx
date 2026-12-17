@@ -23,7 +23,7 @@ import {
   Users,
 } from "lucide-react";
 import type { PricingStatus } from "@/lib/db";
-import { CONFIRMATION_LINES } from "@/lib/trip-data";
+import { CONFIRMATION_LINES, ENQUIRY_CONTACT } from "@/lib/trip-data";
 
 export interface UpiConfig {
   pa: string;
@@ -544,6 +544,24 @@ export default function PaymentAndBookingSection({
                 screenshot. Registration remains{" "}
                 <strong>Payment Verification Pending</strong> until verified by
                 our admin.
+              </p>
+            </div>
+
+            <div className="mt-3 rounded-lg border border-[#0284C7]/25 bg-sky-50/70 p-3 text-xs text-[#0C1B2A]">
+              <p className="font-extrabold text-[#0284C7]">
+                For Enquiry Contact:
+              </p>
+              <p className="mt-1 font-bold">
+                <a href={ENQUIRY_CONTACT.phoneHref} className="hover:underline">
+                  {ENQUIRY_CONTACT.phoneDisplay}
+                </a>{" "}
+                •{" "}
+                <a
+                  href={ENQUIRY_CONTACT.emailHref}
+                  className="break-all hover:underline"
+                >
+                  {ENQUIRY_CONTACT.email}
+                </a>
               </p>
             </div>
           </div>
