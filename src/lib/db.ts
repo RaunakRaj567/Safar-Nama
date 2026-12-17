@@ -2,12 +2,17 @@ import { createHash, randomBytes } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { getStore, type Store } from "@netlify/blobs";
 import { Pool, type PoolClient } from "pg";
 import { PRICING_RULES } from "./trip-data";
 
 export type RegistrationStatus = "pending" | "verified" | "rejected";
 export type PricingTier = "early_bird" | "regular";
-export type PersistenceMode = "postgres" | "sqlite" | "ephemeral_json";
+export type PersistenceMode =
+  | "postgres"
+  | "netlify_blobs"
+  | "sqlite"
+  | "ephemeral_json";
 
 export interface PricingStatus {
   originalPrice: number;
@@ -45,7 +50,7 @@ export interface RegistrationPublicRecord {
   createdAt: string;
 }
 
-interface StoredRow {
+interface StoredMetaRow {
   id: string;
   registration_code: string;
   full_name: string;
@@ -57,8 +62,6 @@ interface StoredRow {
   locked_unit_price: number;
   total_amount: number;
   utr_number: string;
-  screenshot_mime: string;
-  screenshot_base64: string;
   screenshot_sha256: string;
   drive_file_url: string | null;
   sheet_row_synced: boolean | number;
@@ -68,6 +71,11 @@ interface StoredRow {
   verified_by: string | null;
   verified_at: string | null;
   created_at: string;
+}
+
+interface StoredRow extends StoredMetaRow {
+  screenshot_mime: string;
+  screenshot_base64: string;
 }
 
 export class DbAppError extends Error {
@@ -109,10 +117,11 @@ function computePricingFromSlots(confirmedSlots: number, pendingCount: number): 
 }
 
 // ---------------------------------------------------------------------------
-// Driver Detection:
-// 1. PostgreSQL if DATABASE_URL is set (production Netlify / Vercel / Supabase)
-// 2. Built-in node:sqlite in writable ./data or os.tmpdir()
-// 3. Pure-JS JSON fallback in os.tmpdir() (or memory) if node:sqlite is absent
+// Driver Detection (checked dynamically inside request scope):
+// 1. PostgreSQL if DATABASE_URL is set
+// 2. Netlify Blobs (@netlify/blobs) when running on Netlify (zero-config!)
+// 3. Built-in node:sqlite in writable ./data (local/VPS)
+// 4. Pure-JS JSON fallback in os.tmpdir()
 // ---------------------------------------------------------------------------
 const usePostgres = Boolean(process.env.DATABASE_URL?.trim());
 const isServerless = Boolean(
@@ -120,6 +129,8 @@ const isServerless = Boolean(
     process.env.VERCEL ||
     process.env.AWS_LAMBDA_FUNCTION_NAME
 );
+
+const BLOB_INDEX_KEY = "registrations/index";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type SqliteDb = any;
@@ -135,6 +146,14 @@ declare global {
   var __safarnamaPgPool: Pool | undefined;
   // eslint-disable-next-line no-var
   var __safarnamaPgReady: Promise<void> | undefined;
+}
+
+function tryGetNetlifyStore(): Store | null {
+  try {
+    return getStore({ name: "safarnama", consistency: "strong" });
+  } catch {
+    return null;
+  }
 }
 
 function resolveWritableDataDir(): string {
@@ -216,7 +235,7 @@ function getSqliteDb(): SqliteDb | null {
     globalThis.__safarnamaSqlite = db;
     return db;
   } catch (err) {
-    console.warn("[DB] Falling back from node:sqlite to ephemeral store:", err);
+    console.warn("[DB] Falling back from node:sqlite:", err);
     globalThis.__safarnamaSqliteUnavailable = true;
     return null;
   }
@@ -255,8 +274,48 @@ function writeJsonRows(rows: StoredRow[]): void {
 
 export function getPersistenceMode(): PersistenceMode {
   if (usePostgres) return "postgres";
+  if (tryGetNetlifyStore()) return "netlify_blobs";
   if (getSqliteDb()) return "sqlite";
   return "ephemeral_json";
+}
+
+// ---------------------------------------------------------------------------
+// Netlify Blobs Atomic Index Helpers (ETag Optimistic Concurrency)
+// ---------------------------------------------------------------------------
+async function blobsReadIndex(
+  store: Store
+): Promise<{ rows: StoredMetaRow[]; etag?: string }> {
+  const res = await store.getWithMetadata(BLOB_INDEX_KEY, {
+    type: "json",
+    consistency: "strong",
+  });
+  if (!res || !Array.isArray(res.data)) {
+    return { rows: [], etag: res?.etag };
+  }
+  return { rows: res.data as StoredMetaRow[], etag: res.etag };
+}
+
+async function blobsMutateIndex<T>(
+  store: Store,
+  mutator: (rows: StoredMetaRow[]) => { nextRows: StoredMetaRow[]; result: T }
+): Promise<T> {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const { rows, etag } = await blobsReadIndex(store);
+    const { nextRows, result } = mutator([...rows]);
+    const writeRes = await store.setJSON(
+      BLOB_INDEX_KEY,
+      nextRows,
+      etag ? { onlyIfMatch: etag } : { onlyIfNew: true }
+    );
+    if (writeRes.modified) {
+      return result;
+    }
+  }
+  throw new DbAppError(
+    "CONCURRENCY_CONFLICT",
+    409,
+    "Server is busy processing concurrent registrations. Please try again."
+  );
 }
 
 async function getPgPool(): Promise<Pool> {
@@ -350,6 +409,16 @@ export async function getPricingStatus(): Promise<PricingStatus> {
       Number(res.rows[0]?.confirmed_slots ?? 0),
       Number(res.rows[0]?.pending_count ?? 0)
     );
+  }
+
+  const blobStore = tryGetNetlifyStore();
+  if (blobStore) {
+    const { rows } = await blobsReadIndex(blobStore);
+    const confirmedSlots = rows
+      .filter((r) => r.status === "verified")
+      .reduce((sum, r) => sum + Number(r.participants), 0);
+    const pendingCount = rows.filter((r) => r.status === "pending").length;
+    return computePricingFromSlots(confirmedSlots, pendingCount);
   }
 
   const db = getSqliteDb();
@@ -475,6 +544,79 @@ export async function createRegistration(
       throw err;
     } finally {
       client.release();
+    }
+  }
+
+  const blobStore = tryGetNetlifyStore();
+  if (blobStore) {
+    // Store screenshot blob first so it's ready as soon as index commits
+    await blobStore.setJSON(`screenshots/${id}`, {
+      mime: input.screenshotMime,
+      base64: screenshotBase64,
+    });
+
+    try {
+      return await blobsMutateIndex(blobStore, (rows) => {
+        if (rows.some((r) => r.utr_number === input.utrNumber)) {
+          throw new DbAppError(
+            "DUPLICATE_UTR",
+            409,
+            "This Transaction ID / UTR has already been submitted."
+          );
+        }
+        if (
+          rows.some(
+            (r) =>
+              r.screenshot_sha256 === screenshotSha256 && r.status !== "rejected"
+          )
+        ) {
+          throw new DbAppError(
+            "DUPLICATE_SCREENSHOT",
+            409,
+            "This payment screenshot has already been used for another active registration."
+          );
+        }
+
+        const confirmedSlots = rows
+          .filter((r) => r.status === "verified")
+          .reduce((sum, r) => sum + Number(r.participants), 0);
+        const isEarlyBird = confirmedSlots < PRICING_RULES.earlyBirdLimit;
+        const pricingTier: PricingTier = isEarlyBird ? "early_bird" : "regular";
+        const lockedUnitPrice = isEarlyBird
+          ? PRICING_RULES.earlyBirdPrice
+          : PRICING_RULES.regularOfferPrice;
+
+        const metaRow: StoredMetaRow = {
+          id,
+          registration_code: registrationCode,
+          full_name: input.fullName,
+          email: input.email,
+          phone: input.phone,
+          student_reg_no: input.studentRegNo,
+          participants: input.participants,
+          pricing_tier: pricingTier,
+          locked_unit_price: lockedUnitPrice,
+          total_amount: input.participants * lockedUnitPrice,
+          utr_number: input.utrNumber,
+          screenshot_sha256: screenshotSha256,
+          drive_file_url: null,
+          sheet_row_synced: false,
+          status: "pending",
+          rejection_reason: null,
+          ticket_code: null,
+          verified_by: null,
+          verified_at: null,
+          created_at: createdAt,
+        };
+
+        return {
+          nextRows: [metaRow, ...rows],
+          result: mapRow(metaRow),
+        };
+      });
+    } catch (err) {
+      await blobStore.delete(`screenshots/${id}`).catch(() => undefined);
+      throw err;
     }
   }
 
@@ -636,6 +778,19 @@ export async function updateIntegrationMetadata(
     return;
   }
 
+  const blobStore = tryGetNetlifyStore();
+  if (blobStore) {
+    await blobsMutateIndex(blobStore, (rows) => {
+      const target = rows.find((r) => r.id === id);
+      if (target) {
+        if (driveFileUrl) target.drive_file_url = driveFileUrl;
+        target.sheet_row_synced = sheetRowSynced;
+      }
+      return { nextRows: rows, result: undefined };
+    });
+    return;
+  }
+
   const db = getSqliteDb();
   if (db) {
     db.prepare(
@@ -675,6 +830,17 @@ export async function trackRegistration(
       [code, credPhone, credUpper]
     );
     return res.rows[0] ? mapRow(res.rows[0]) : null;
+  }
+
+  const blobStore = tryGetNetlifyStore();
+  if (blobStore) {
+    const { rows } = await blobsReadIndex(blobStore);
+    const found = rows.find(
+      (r) =>
+        r.registration_code === code &&
+        (r.phone === credPhone || r.student_reg_no === credUpper)
+    );
+    return found ? mapRow(found) : null;
   }
 
   const db = getSqliteDb();
@@ -740,6 +906,24 @@ export async function listRegistrations(
     return res.rows.map(mapRow);
   }
 
+  const blobStore = tryGetNetlifyStore();
+  if (blobStore) {
+    const { rows } = await blobsReadIndex(blobStore);
+    return rows
+      .filter((r) => (!hasFilter ? true : r.status === statusFilter))
+      .filter((r) =>
+        !cleanSearch
+          ? true
+          : r.full_name.toLowerCase().includes(cleanSearch) ||
+            r.registration_code.toLowerCase().includes(cleanSearch) ||
+            r.student_reg_no.toLowerCase().includes(cleanSearch) ||
+            r.utr_number.toLowerCase().includes(cleanSearch) ||
+            r.phone.includes(cleanSearch)
+      )
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .map(mapRow);
+  }
+
   const db = getSqliteDb();
   if (db) {
     const params: string[] = [];
@@ -798,6 +982,19 @@ export async function getRegistrationScreenshot(
     return {
       mime: String(row.screenshot_mime),
       buffer: Buffer.from(String(row.screenshot_base64), "base64"),
+    };
+  }
+
+  const blobStore = tryGetNetlifyStore();
+  if (blobStore) {
+    const data = (await blobStore.get(`screenshots/${id}`, {
+      type: "json",
+      consistency: "strong",
+    })) as { mime?: string; base64?: string } | null;
+    if (!data?.base64) return null;
+    return {
+      mime: data.mime || "image/jpeg",
+      buffer: Buffer.from(data.base64, "base64"),
     };
   }
 
@@ -887,6 +1084,43 @@ export async function verifyRegistration(
     } finally {
       client.release();
     }
+  }
+
+  const blobStore = tryGetNetlifyStore();
+  if (blobStore) {
+    return blobsMutateIndex(blobStore, (rows) => {
+      const reg = rows.find((r) => r.id === id);
+      if (!reg) {
+        throw new DbAppError("NOT_FOUND", 404, "Registration not found");
+      }
+      if (reg.status === "verified") {
+        return { nextRows: rows, result: mapRow(reg) };
+      }
+
+      const confirmedSlots = rows
+        .filter((r) => r.status === "verified")
+        .reduce((sum, r) => sum + Number(r.participants), 0);
+
+      if (
+        reg.pricing_tier === "early_bird" &&
+        confirmedSlots + Number(reg.participants) > PRICING_RULES.earlyBirdLimit &&
+        !allowGraceOverride
+      ) {
+        const remaining = Math.max(0, PRICING_RULES.earlyBirdLimit - confirmedSlots);
+        throw new DbAppError(
+          "EARLY_BIRD_LIMIT_EXCEEDED",
+          409,
+          `Early Bird limit (50) reached: only ${remaining} Early Bird slot(s) remain, but this booking has ${reg.participants} participant(s). Reject & collect difference or use Grace Override.`
+        );
+      }
+
+      reg.status = "verified";
+      reg.rejection_reason = null;
+      reg.ticket_code = reg.ticket_code || generateCode("TCK-SN");
+      reg.verified_by = adminUsername;
+      reg.verified_at = verifiedAt;
+      return { nextRows: rows, result: mapRow(reg) };
+    });
   }
 
   const db = getSqliteDb();
@@ -1010,6 +1244,22 @@ export async function rejectRegistration(
       throw new DbAppError("NOT_FOUND", 404, "Registration not found");
     }
     return mapRow(res.rows[0]);
+  }
+
+  const blobStore = tryGetNetlifyStore();
+  if (blobStore) {
+    return blobsMutateIndex(blobStore, (rows) => {
+      const reg = rows.find((r) => r.id === id);
+      if (!reg) {
+        throw new DbAppError("NOT_FOUND", 404, "Registration not found");
+      }
+      reg.status = "rejected";
+      reg.rejection_reason = cleanReason;
+      reg.ticket_code = null;
+      reg.verified_by = adminUsername;
+      reg.verified_at = verifiedAt;
+      return { nextRows: rows, result: mapRow(reg) };
+    });
   }
 
   const db = getSqliteDb();

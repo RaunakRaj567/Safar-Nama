@@ -137,7 +137,59 @@ export default function PaymentAndBookingSection({
     };
   }, [previewUrl]);
 
-  function handleFileChange(file: File | null) {
+  async function compressScreenshot(file: File): Promise<File> {
+    if (file.size <= 700 * 1024) return file;
+    return new Promise((resolve) => {
+      const img = new Image();
+      const objUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(objUrl);
+        const maxDim = 1400;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width >= height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(file);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              resolve(file);
+              return;
+            }
+            const compressed = new File(
+              [blob],
+              file.name.replace(/\.[^.]+$/, ".jpg"),
+              { type: "image/jpeg" }
+            );
+            resolve(compressed.size < file.size ? compressed : file);
+          },
+          "image/jpeg",
+          0.82
+        );
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        resolve(file);
+      };
+      img.src = objUrl;
+    });
+  }
+
+  async function handleFileChange(file: File | null) {
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl);
       setPreviewUrl(null);
@@ -148,20 +200,27 @@ export default function PaymentAndBookingSection({
     }
 
     const allowedTypes = ["image/jpeg", "image/jpg", "image/png"];
-    if (!allowedTypes.includes(file.type.toLowerCase())) {
+    if (file.type && !allowedTypes.includes(file.type.toLowerCase())) {
       setErrorMsg("Please select a JPG, JPEG, or PNG screenshot.");
       setScreenshotFile(null);
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setErrorMsg("Screenshot file must be smaller than 5 MB.");
+    if (file.size > 15 * 1024 * 1024) {
+      setErrorMsg("Screenshot file must be smaller than 15 MB.");
+      setScreenshotFile(null);
+      return;
+    }
+
+    const processed = await compressScreenshot(file);
+    if (processed.size > 5 * 1024 * 1024) {
+      setErrorMsg("Compressed screenshot is still larger than 5 MB. Please upload a smaller image.");
       setScreenshotFile(null);
       return;
     }
 
     setErrorMsg(null);
-    setScreenshotFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
+    setScreenshotFile(processed);
+    setPreviewUrl(URL.createObjectURL(processed));
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -210,13 +269,26 @@ export default function PaymentAndBookingSection({
         body: fd,
       });
 
-      const data = await res.json();
+      const rawText = await res.text();
+      let data: Record<string, unknown> = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = {
+          error:
+            res.status === 413
+              ? "Screenshot is too large for upload. Please try a smaller screenshot."
+              : `Server error (${res.status}). Please try again.`,
+        };
+      }
       if (!res.ok) {
-        setErrorMsg(data.error || "Could not submit registration. Please verify your details.");
+        setErrorMsg(
+          String(data.error || "Could not submit registration. Please verify your details.")
+        );
         return;
       }
 
-      setReceipt(data);
+      setReceipt(data as unknown as SubmissionReceipt);
       setCopiedTracking(false);
       setPopupCountdown(8);
       onSubmitted?.();

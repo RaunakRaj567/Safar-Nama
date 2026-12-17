@@ -352,15 +352,13 @@ export default function AdminPage() {
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
         {/* Summary Stats */}
-        {integrations.persistenceMode !== "postgres" && (
+        {integrations.persistenceMode === "ephemeral_json" && (
           <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
             <span>
-              <strong>Database Notice ({integrations.persistenceMode}):</strong>{" "}
-              No PostgreSQL <code>DATABASE_URL</code> is configured. On
-              Netlify/Vercel serverless hosting, temporary storage resets across
-              cold starts—add a free Neon or Supabase <code>DATABASE_URL</code>{" "}
-              in Environment Variables for permanent storage.
+              <strong>Temporary Storage Active:</strong> Add a PostgreSQL{" "}
+              <code>DATABASE_URL</code> in Environment Variables for permanent
+              cloud storage.
             </span>
           </div>
         )}
@@ -400,9 +398,21 @@ export default function AdminPage() {
 
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <p className="text-[11px] font-bold uppercase text-slate-500">
-              Google Sync
+              Storage &amp; Sync
             </p>
             <p className="mt-1 text-xs font-bold text-[#081529]">
+              DB:{" "}
+              <span className="text-emerald-600">
+                {integrations.persistenceMode === "postgres"
+                  ? "PostgreSQL"
+                  : integrations.persistenceMode === "netlify_blobs"
+                  ? "Netlify Blobs"
+                  : integrations.persistenceMode === "sqlite"
+                  ? "Local SQLite"
+                  : "Temporary"}
+              </span>
+            </p>
+            <p className="mt-0.5 text-xs font-bold text-[#081529]">
               Sheets:{" "}
               <span
                 className={
@@ -411,19 +421,7 @@ export default function AdminPage() {
                     : "text-slate-400"
                 }
               >
-                {integrations.sheetsConfigured ? "Connected" : "Not configured"}
-              </span>
-            </p>
-            <p className="mt-0.5 text-xs font-bold text-[#081529]">
-              Drive:{" "}
-              <span
-                className={
-                  integrations.driveConfigured
-                    ? "text-emerald-600"
-                    : "text-slate-400"
-                }
-              >
-                {integrations.driveConfigured ? "Connected" : "Not configured"}
+                {integrations.sheetsConfigured ? "Connected" : "Optional"}
               </span>
             </p>
           </div>

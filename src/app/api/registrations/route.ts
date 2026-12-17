@@ -38,15 +38,20 @@ export async function POST(req: NextRequest) {
     }
 
     const file = formData.get("paymentScreenshot");
-    if (!(file instanceof File)) {
+    if (
+      !file ||
+      typeof file === "string" ||
+      typeof (file as Blob).arrayBuffer !== "function"
+    ) {
       return NextResponse.json(
         { error: "Payment screenshot upload (JPG, JPEG, or PNG) is required." },
         { status: 400 }
       );
     }
 
-    const buffer = Buffer.from(await file.arrayBuffer());
-    const imgCheck = validateImageBuffer(buffer, file.type);
+    const uploadedBlob = file as Blob;
+    const buffer = Buffer.from(await uploadedBlob.arrayBuffer());
+    const imgCheck = validateImageBuffer(buffer, uploadedBlob.type || "");
     if (!imgCheck.valid) {
       return NextResponse.json(
         { error: imgCheck.error || "Invalid screenshot file." },
