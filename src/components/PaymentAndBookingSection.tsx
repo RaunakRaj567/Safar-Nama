@@ -5,8 +5,10 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
   ExternalLink,
   ImagePlus,
   Loader2,
@@ -66,9 +68,38 @@ export default function PaymentAndBookingSection({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<SubmissionReceipt | null>(null);
   const [copiedUpi, setCopiedUpi] = useState(false);
+  const [popupCountdown, setPopupCountdown] = useState<number | null>(null);
+  const [copiedTracking, setCopiedTracking] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const totalAmount = participants * pricing.currentUnitPrice;
+
+  useEffect(() => {
+    if (popupCountdown === null) return;
+    if (popupCountdown <= 0) {
+      window.location.reload();
+      return;
+    }
+    const timer = setTimeout(() => {
+      setPopupCountdown((prev) => (prev !== null ? prev - 1 : null));
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [popupCountdown]);
+
+  function copyTrackingId(code: string) {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(code).catch(() => undefined);
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    setCopiedTracking(true);
+    setTimeout(() => setCopiedTracking(false), 2500);
+  }
 
   const upiUri = useMemo(() => {
     const params = new URLSearchParams({
@@ -186,6 +217,8 @@ export default function PaymentAndBookingSection({
       }
 
       setReceipt(data);
+      setCopiedTracking(false);
+      setPopupCountdown(8);
       onSubmitted?.();
       await onPricingRefresh();
     } catch {
@@ -736,6 +769,95 @@ export default function PaymentAndBookingSection({
           </div>
         </div>
       </div>
+
+      {/* 8-Second Post-Submission Tracking ID Popup */}
+      {receipt && popupCountdown !== null && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0C1B2A]/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+            <div className="border-b border-slate-100 bg-[#F0FDFA] px-5 py-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-900">
+                  <Clock className="h-3.5 w-3.5" />
+                  Payment Verification Pending
+                </span>
+                <span className="text-xs font-bold text-[#0F766E]">
+                  Refreshing in {popupCountdown}s
+                </span>
+              </div>
+              <h3 className="mt-2.5 text-lg font-extrabold text-[#0C1B2A]">
+                Copy Your Tracking ID
+              </h3>
+              <p className="mt-0.5 text-xs text-slate-600">
+                Save this Registration ID to check verification status and
+                download your E-Ticket later.
+              </p>
+            </div>
+
+            <div className="p-5">
+              <div className="rounded-xl border-2 border-dashed border-[#0284C7]/40 bg-slate-50 p-4 text-center">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Registration / Tracking ID
+                </span>
+                <p className="mt-1 font-mono text-2xl font-black tracking-wide text-[#0C1B2A]">
+                  {receipt.registrationCode}
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => copyTrackingId(receipt.registrationCode)}
+                  className="mt-3 inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-[#0C1B2A] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#162C44]"
+                >
+                  {copiedTracking ? (
+                    <>
+                      <Check className="h-4 w-4 text-emerald-400" />
+                      Copied: {receipt.registrationCode}
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-4 w-4 text-sky-300" />
+                      Copy Tracking ID
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="mt-4">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                  <div
+                    className="h-full rounded-full bg-[#EA580C] transition-all duration-1000 ease-linear"
+                    style={{ width: `${(popupCountdown / 8) * 100}%` }}
+                  />
+                </div>
+                <p className="mt-2 text-center text-[11px] text-slate-500">
+                  Website will automatically refresh in{" "}
+                  <strong>{popupCountdown}</strong> second
+                  {popupCountdown === 1 ? "" : "s"}...
+                </p>
+              </div>
+
+              <div className="mt-4 flex gap-2.5">
+                <Link
+                  href={`/track?code=${encodeURIComponent(
+                    receipt.registrationCode
+                  )}`}
+                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-[#0C1B2A] hover:bg-slate-50"
+                >
+                  <Ticket className="h-3.5 w-3.5 text-[#0284C7]" />
+                  Track Now
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => window.location.reload()}
+                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#EA580C] px-3 py-2 text-xs font-bold text-white hover:bg-[#C2410C]"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  Refresh Now
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
