@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+ADMIN_README.md
+data/
+storage/
+*.db
+*.db-wal
+*.db-shm
+npm-debug.log*

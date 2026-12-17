@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #fafbfd;
+    color: #0c1b2a;
+    overflow-x: hidden;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
