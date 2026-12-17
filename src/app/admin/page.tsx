@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -241,13 +240,13 @@ export default function AdminPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#081529] px-4">
         <div className="w-full max-w-md rounded-3xl border border-white/15 bg-[#0F2447] p-6 text-white shadow-2xl sm:p-8">
-          <Link
+          <a
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300 hover:text-white"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-sky-300 transition hover:bg-white/15 hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Safarnama
-          </Link>
+            Back to Main Website
+          </a>
 
           <div className="mt-5 flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-500/20 text-sky-300">
@@ -319,7 +318,7 @@ export default function AdminPage() {
       {/* Top Bar */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#081529] text-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
+          <a href="/" className="flex items-center gap-3 hover:opacity-90">
             <ShieldCheck className="h-6 w-6 text-sky-400" />
             <div>
               <h1 className="text-sm font-extrabold sm:text-base">
@@ -329,19 +328,21 @@ export default function AdminPage() {
                 Signed in as {adminUser}
               </p>
             </div>
-          </div>
+          </a>
 
           <div className="flex items-center gap-2">
-            <Link
+            <a
               href="/"
-              className="rounded-xl border border-white/15 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/10"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-sky-500 px-3 py-1.5 text-xs font-extrabold text-slate-950 transition hover:bg-sky-400"
             >
-              View Site
-            </Link>
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Main Website</span>
+              <span className="sm:hidden">Site</span>
+            </a>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-500/80"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-500/80"
             >
               <LogOut className="h-3.5 w-3.5" />
               Logout
