@@ -40,6 +40,7 @@ export interface RegistrationPublicRecord {
   lockedUnitPrice: number;
   totalAmount: number;
   utrNumber: string;
+  referralSource: string;
   status: RegistrationStatus;
   rejectionReason: string | null;
   ticketCode: string | null;
@@ -62,6 +63,7 @@ interface StoredMetaRow {
   locked_unit_price: number;
   total_amount: number;
   utr_number: string;
+  referral_source?: string;
   screenshot_sha256: string;
   drive_file_url: string | null;
   sheet_row_synced: boolean | number;
@@ -231,6 +233,7 @@ function getSqliteDb(): SqliteDb | null {
         locked_unit_price INTEGER NOT NULL,
         total_amount INTEGER NOT NULL,
         utr_number TEXT NOT NULL UNIQUE,
+        referral_source TEXT NOT NULL DEFAULT '',
         screenshot_mime TEXT NOT NULL,
         screenshot_base64 TEXT NOT NULL,
         screenshot_sha256 TEXT NOT NULL,
@@ -246,6 +249,12 @@ function getSqliteDb(): SqliteDb | null {
       CREATE INDEX IF NOT EXISTS idx_reg_status ON registrations(status);
       CREATE INDEX IF NOT EXISTS idx_reg_sha ON registrations(screenshot_sha256);
     `);
+
+    // Migrate existing SQLite databases that predate referral_source
+    const cols = db.prepare("PRAGMA table_info(registrations)").all() as { name?: string }[];
+    if (!cols.some((c) => c.name === "referral_source")) {
+      db.exec("ALTER TABLE registrations ADD COLUMN referral_source TEXT NOT NULL DEFAULT ''");
+    }
 
     globalThis.__safarnamaSqlite = db;
     return db;
@@ -372,6 +381,7 @@ async function getPgPool(): Promise<Pool> {
           locked_unit_price INTEGER NOT NULL,
           total_amount INTEGER NOT NULL,
           utr_number TEXT NOT NULL UNIQUE,
+          referral_source TEXT NOT NULL DEFAULT '',
           screenshot_mime TEXT NOT NULL,
           screenshot_base64 TEXT NOT NULL,
           screenshot_sha256 TEXT NOT NULL,
@@ -384,6 +394,7 @@ async function getPgPool(): Promise<Pool> {
           verified_at TEXT,
           created_at TEXT NOT NULL
         );
+        ALTER TABLE registrations ADD COLUMN IF NOT EXISTS referral_source TEXT NOT NULL DEFAULT '';
         CREATE INDEX IF NOT EXISTS idx_reg_status ON registrations(status);
         CREATE INDEX IF NOT EXISTS idx_reg_sha ON registrations(screenshot_sha256);
       `);
@@ -408,6 +419,7 @@ function mapRow(row: any): RegistrationPublicRecord {
     lockedUnitPrice: Number(row.locked_unit_price),
     totalAmount: Number(row.total_amount),
     utrNumber: String(row.utr_number),
+    referralSource: row.referral_source ? String(row.referral_source) : "",
     status: row.status as RegistrationStatus,
     rejectionReason: row.rejection_reason ? String(row.rejection_reason) : null,
     ticketCode: row.ticket_code ? String(row.ticket_code) : null,
@@ -479,6 +491,7 @@ export interface CreateRegistrationInput {
   studentRegNo: string;
   participants: number;
   utrNumber: string;
+  referralSource: string;
   screenshotMime: string;
   screenshotBuffer: Buffer;
 }
@@ -538,12 +551,12 @@ export async function createRegistration(
         `INSERT INTO registrations (
           id, registration_code, full_name, email, phone, student_reg_no,
           participants, pricing_tier, locked_unit_price, total_amount,
-          utr_number, screenshot_mime, screenshot_base64, screenshot_sha256,
+          utr_number, referral_source, screenshot_mime, screenshot_base64, screenshot_sha256,
           status, created_at
-        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'pending',$15)
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'pending',$16)
         RETURNING id, registration_code, full_name, email, phone, student_reg_no,
           participants, pricing_tier, locked_unit_price, total_amount,
-          utr_number, drive_file_url, sheet_row_synced, status,
+          utr_number, referral_source, drive_file_url, sheet_row_synced, status,
           rejection_reason, ticket_code, verified_by, verified_at, created_at`,
         [
           id,
@@ -557,6 +570,7 @@ export async function createRegistration(
           lockedUnitPrice,
           totalAmount,
           input.utrNumber,
+          input.referralSource,
           input.screenshotMime,
           screenshotBase64,
           screenshotSha256,
@@ -625,6 +639,7 @@ export async function createRegistration(
           locked_unit_price: lockedUnitPrice,
           total_amount: input.participants * lockedUnitPrice,
           utr_number: input.utrNumber,
+          referral_source: input.referralSource,
           screenshot_sha256: screenshotSha256,
           drive_file_url: null,
           sheet_row_synced: false,
@@ -692,9 +707,9 @@ export async function createRegistration(
         `INSERT INTO registrations (
           id, registration_code, full_name, email, phone, student_reg_no,
           participants, pricing_tier, locked_unit_price, total_amount,
-          utr_number, screenshot_mime, screenshot_base64, screenshot_sha256,
+          utr_number, referral_source, screenshot_mime, screenshot_base64, screenshot_sha256,
           status, created_at
-        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,'pending',?)`
+        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'pending',?)`
       ).run(
         id,
         registrationCode,
@@ -707,6 +722,7 @@ export async function createRegistration(
         lockedUnitPrice,
         totalAmount,
         input.utrNumber,
+        input.referralSource,
         input.screenshotMime,
         screenshotBase64,
         screenshotSha256,
@@ -717,7 +733,7 @@ export async function createRegistration(
         .prepare(
           `SELECT id, registration_code, full_name, email, phone, student_reg_no,
             participants, pricing_tier, locked_unit_price, total_amount,
-            utr_number, drive_file_url, sheet_row_synced, status,
+            utr_number, referral_source, drive_file_url, sheet_row_synced, status,
             rejection_reason, ticket_code, verified_by, verified_at, created_at
            FROM registrations WHERE id = ?`
         )
@@ -775,6 +791,7 @@ export async function createRegistration(
     locked_unit_price: lockedUnitPrice,
     total_amount: input.participants * lockedUnitPrice,
     utr_number: input.utrNumber,
+    referral_source: input.referralSource,
     screenshot_mime: input.screenshotMime,
     screenshot_base64: screenshotBase64,
     screenshot_sha256: screenshotSha256,
@@ -849,7 +866,7 @@ export async function trackRegistration(
     const res = await pool.query(
       `SELECT id, registration_code, full_name, email, phone, student_reg_no,
         participants, pricing_tier, locked_unit_price, total_amount,
-        utr_number, drive_file_url, sheet_row_synced, status,
+        utr_number, referral_source, drive_file_url, sheet_row_synced, status,
         rejection_reason, ticket_code, verified_by, verified_at, created_at
        FROM registrations
        WHERE registration_code = $1 AND (phone = $2 OR student_reg_no = $3)
@@ -876,7 +893,7 @@ export async function trackRegistration(
       .prepare(
         `SELECT id, registration_code, full_name, email, phone, student_reg_no,
           participants, pricing_tier, locked_unit_price, total_amount,
-          utr_number, drive_file_url, sheet_row_synced, status,
+          utr_number, referral_source, drive_file_url, sheet_row_synced, status,
           rejection_reason, ticket_code, verified_by, verified_at, created_at
          FROM registrations
          WHERE registration_code = ? AND (phone = ? OR student_reg_no = ?)
@@ -924,7 +941,7 @@ export async function listRegistrations(
     const res = await pool.query(
       `SELECT id, registration_code, full_name, email, phone, student_reg_no,
         participants, pricing_tier, locked_unit_price, total_amount,
-        utr_number, drive_file_url, sheet_row_synced, status,
+        utr_number, referral_source, drive_file_url, sheet_row_synced, status,
         rejection_reason, ticket_code, verified_by, verified_at, created_at
        FROM registrations ${where}
        ORDER BY created_at DESC`,
@@ -971,7 +988,7 @@ export async function listRegistrations(
       .prepare(
         `SELECT id, registration_code, full_name, email, phone, student_reg_no,
           participants, pricing_tier, locked_unit_price, total_amount,
-          utr_number, drive_file_url, sheet_row_synced, status,
+          utr_number, referral_source, drive_file_url, sheet_row_synced, status,
           rejection_reason, ticket_code, verified_by, verified_at, created_at
          FROM registrations ${where}
          ORDER BY created_at DESC`
@@ -1111,7 +1128,7 @@ export async function verifyRegistration(
          WHERE id = $4
          RETURNING id, registration_code, full_name, email, phone, student_reg_no,
            participants, pricing_tier, locked_unit_price, total_amount,
-           utr_number, drive_file_url, sheet_row_synced, status,
+           utr_number, referral_source, drive_file_url, sheet_row_synced, status,
            rejection_reason, ticket_code, verified_by, verified_at, created_at`,
         [ticketCode, adminUsername, verifiedAt, id]
       );
@@ -1208,7 +1225,7 @@ export async function verifyRegistration(
         .prepare(
           `SELECT id, registration_code, full_name, email, phone, student_reg_no,
             participants, pricing_tier, locked_unit_price, total_amount,
-            utr_number, drive_file_url, sheet_row_synced, status,
+            utr_number, referral_source, drive_file_url, sheet_row_synced, status,
             rejection_reason, ticket_code, verified_by, verified_at, created_at
            FROM registrations WHERE id = ?`
         )
@@ -1275,7 +1292,7 @@ export async function rejectRegistration(
        WHERE id = $4
        RETURNING id, registration_code, full_name, email, phone, student_reg_no,
          participants, pricing_tier, locked_unit_price, total_amount,
-         utr_number, drive_file_url, sheet_row_synced, status,
+         utr_number, referral_source, drive_file_url, sheet_row_synced, status,
          rejection_reason, ticket_code, verified_by, verified_at, created_at`,
       [cleanReason, adminUsername, verifiedAt, id]
     );
@@ -1317,7 +1334,7 @@ export async function rejectRegistration(
       .prepare(
         `SELECT id, registration_code, full_name, email, phone, student_reg_no,
           participants, pricing_tier, locked_unit_price, total_amount,
-          utr_number, drive_file_url, sheet_row_synced, status,
+          utr_number, referral_source, drive_file_url, sheet_row_synced, status,
           rejection_reason, ticket_code, verified_by, verified_at, created_at
          FROM registrations WHERE id = ?`
       )

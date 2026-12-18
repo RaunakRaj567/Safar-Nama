@@ -4,11 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Mail, MessageCircle, Mountain, Phone, ShieldCheck, Ticket } from "lucide-react";
 import type { PricingStatus } from "@/lib/db";
-import { ENQUIRY_CONTACT } from "@/lib/trip-data";
+import { ENQUIRY_CONTACT, TRIP_INFO } from "@/lib/trip-data";
 import GallerySection from "./GallerySection";
 import HeroSection from "./HeroSection";
 import InclusionsSection from "./InclusionsSection";
 import ItinerarySection from "./ItinerarySection";
+import JammingSpecialSection from "./JammingSpecialSection";
 import MobileStickyBar from "./MobileStickyBar";
 import Navbar from "./Navbar";
 import PaymentAndBookingSection, {
@@ -75,6 +76,7 @@ export default function HomeClient({
       <Navbar />
       <main>
         <HeroSection pricing={pricing} />
+        <JammingSpecialSection />
         <ItinerarySection />
         <GallerySection />
         <InclusionsSection />
@@ -93,7 +95,7 @@ export default function HomeClient({
                   For Enquiry Contact
                 </span>
                 <h2 className="mt-2 font-serif text-xl font-bold text-[#0C1B2A] sm:text-2xl">
-                  Have Questions About the Manali Winter Trip?
+                  Have Questions About the Manali – Kasol Special?
                 </h2>
                 <p className="mt-1 text-xs text-slate-600 sm:text-sm">
                   Call, WhatsApp, or email our trip coordinator directly for
@@ -139,10 +141,10 @@ export default function HomeClient({
             </div>
             <div>
               <p className="text-sm font-extrabold tracking-wider text-white">
-                SAFARNAMA – MANALI WINTER TRIP
+                SAFARNAMA × TRUERISE TRAVELS – MANALI – KASOL SPECIAL
               </p>
               <p className="text-xs text-slate-400">
-                22nd – 25th January • Ex-LPU, Jalandhar
+                {TRIP_INFO.dates} • Pickup: {TRIP_INFO.departurePoint}
               </p>
               <p className="mt-1 text-xs font-semibold text-amber-300">
                 Enquiry: {ENQUIRY_CONTACT.phoneDisplay} • {ENQUIRY_CONTACT.email}

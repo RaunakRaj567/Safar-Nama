@@ -23,29 +23,60 @@ export function getEarlyBirdDisplayStats(
 
 export const TRIP_INFO = {
   brand: "SAFARNAMA",
-  tripName: "Manali Winter Trip",
-  dates: "22nd January – 25th January",
-  duration: "3 Nights / 2 Days of Sightseeing",
-  departurePoint: "LPU, Jalandhar",
-  heroHeading: "Escape to the Mountains with Safarnama",
+  partnerBanner: "TRUERISE TRAVELS — CONFIRMED GROUP DEPARTURE",
+  tripName: "Manali – Kasol Special",
+  dates: "22nd January – 26th January",
+  duration: "4 Nights / 3 Days Sightseeing",
+  departurePoint: "Jalandhar",
+  heroHeading: "Manali – Kasol Special",
   heroDescription:
-    "Get ready for an unforgettable journey filled with breathtaking mountain views, snow adventures, scenic landscapes, music, bonfire and lots of beautiful memories!",
+    "Truerise Travels Confirmed Group Departure from Jalandhar! Experience snow-draped Solang Valley, Atal Tunnel & Sissu, vibrant Kasol cafés, sacred Manikaran hot springs, DJ & bonfire nights, plus a Special Jamming Night with Aryan Singh & Sumit Sharma.",
+} as const;
+
+export interface JammingArtist {
+  name: string;
+  handle: string;
+  role: string;
+  instagramUrl: string;
+}
+
+export const JAMMING_SPECIAL = {
+  badge: "Special Jamming Night",
+  title: "Live Jamming Session with Aryan Singh & Sumit Sharma",
+  description:
+    "Unwind under the Himalayan stars beside a roaring bonfire with live acoustic melodies, sing-alongs, and electric mountain vibes.",
+  artists: [
+    {
+      name: "Aryan Singh",
+      handle: "@iamaryanofficial___",
+      role: "Featured Jamming Artist",
+      instagramUrl:
+        "https://www.instagram.com/iamaryanofficial___?jplx=NmM1YWp0bjZ0bmx2",
+    },
+    {
+      name: "Sumit Sharma",
+      handle: "@sumitshrma01",
+      role: "Featured Jamming Artist",
+      instagramUrl:
+        "https://www.instagram.com/sumitshrma01?avpt=emZ6M202NWk3dmZ6",
+    },
+  ] as JammingArtist[],
 } as const;
 
 export const ENQUIRY_CONTACT = {
   phoneDisplay: "+91 6206153480",
   phoneHref: "tel:+916206153480",
   whatsappHref:
-    "https://wa.me/916206153480?text=Hi%20Safarnama%2C%20I%20have%20an%20enquiry%20regarding%20the%20Manali%20Winter%20Trip.",
+    "https://wa.me/916206153480?text=Hi%20Safarnama%2C%20I%20have%20an%20enquiry%20regarding%20the%20Manali%20-%20Kasol%20Special%20Trip.",
   email: "kumarbgsrajnish1@gmail.com",
-  emailHref: "mailto:kumarbgsrajnish1@gmail.com?subject=Safarnama%20Manali%20Trip%20Enquiry",
+  emailHref:
+    "mailto:kumarbgsrajnish1@gmail.com?subject=Safarnama%20Manali%20-%20Kasol%20Special%20Trip%20Enquiry",
 } as const;
 
 export interface ItineraryDay {
   day: string;
   date: string;
   title: string;
-  timing: string;
   points: string[];
   places?: { name: string; description: string }[];
   note?: string;
@@ -53,104 +84,146 @@ export interface ItineraryDay {
 
 export const ITINERARY: ItineraryDay[] = [
   {
-    day: "DAY 1",
+    day: "DAY 0",
     date: "22nd January",
-    title: "Departure Towards Manali",
-    timing: "Departure Time: 7:00 PM",
+    title: "Pickup From Jalandhar",
     points: [
-      "Assemble at LPU, Jalandhar.",
-      "Board the vehicle and begin our overnight journey towards Manali.",
-      "Enjoy music, fun and an exciting road trip with friends.",
-      "A few stops will be provided on the way for washroom breaks and refreshments.",
+      "Evening Pickup From Jalandhar.",
+      "Overnight Journey To Manali with music, group introductions, and mountain road-trip vibes.",
     ],
-    note: "Note: Expenses for refreshments and personal purchases during the journey are not included in the package.",
+    note: "Pickup Point: Jalandhar • Carry warm layers and essentials for the overnight mountain journey.",
+  },
+  {
+    day: "DAY 1",
+    date: "23rd January",
+    title: "Manali Arrival + Local Sightseeing",
+    points: [
+      "Reach Manali & Check-in To Hotel.",
+      "Freshen Up + Breakfast.",
+      "Explore local sightseeing, cafés & market vibes.",
+      "Back To Hotel for Dinner & Overnight Stay In Manali.",
+    ],
+    places: [
+      {
+        name: "Mall Road",
+        description:
+          "Stroll through Manali's lively promenade, souvenir shops, and bustling mountain atmosphere.",
+      },
+      {
+        name: "Hadimba Temple",
+        description:
+          "Visit the iconic ancient cedar-forest pagoda temple surrounded by towering deodars.",
+      },
+      {
+        name: "Van Vihar & Tibetan Monastery",
+        description:
+          "Relax amidst peaceful woodland trails and serene Himalayan monastery architecture.",
+      },
+      {
+        name: "Local Cafes & Market Vibes",
+        description:
+          "Hop across cozy cafés, sample local food, and soak in vibrant Old Manali vibes.",
+      },
+    ],
+    note: "DJ Party + Bonfire Night & Dinner • Overnight Stay In Manali.",
   },
   {
     day: "DAY 2",
-    date: "23rd January",
-    title: "Manali Sightseeing & Adventure",
-    timing: "Arrival Time: 8:00–9:00 AM",
+    date: "24th January",
+    title: "Solang Valley / Atal Tunnel / Sissu",
     points: [
-      "Reach Manali and check in at the hotel.",
-      "Freshen up and enjoy a delicious breakfast.",
-      "Get ready for an exciting day of sightseeing!",
+      "Breakfast At Hotel.",
+      "Visit Anjani Mahadev, Solang Valley, Atal Tunnel & Sissu (Weather Permitting).",
+      "DJ Party + Bonfire Celebration In The Evening 🔥",
+      "Special Jamming Session with Aryan Singh & Sumit Sharma 🎸",
+      "Overnight Stay In Manali.",
     ],
     places: [
       {
+        name: "Anjani Mahadev",
+        description:
+          "Witness dramatic snowy mountain vistas at the revered high-altitude shrine.",
+      },
+      {
         name: "Solang Valley",
-        description: "Enjoy breathtaking mountain views and exciting snow activities.",
+        description:
+          "Enjoy panoramic snowscapes and optional adventure activities (on direct payment).",
       },
       {
-        name: "Atal Tunnel",
-        description: "Experience the iconic engineering marvel surrounded by beautiful Himalayan landscapes.",
-      },
-      {
-        name: "Sissu Valley",
-        description: "Explore stunning snow-covered mountains and picturesque scenery.",
-      },
-      {
-        name: "Mall Road",
-        description: "Enjoy shopping, local cafés and the lively atmosphere of Manali.",
+        name: "Atal Tunnel & Sissu",
+        description:
+          "Drive through the iconic Himalayan engineering marvel into breathtaking Sissu Valley (weather permitting).",
       },
     ],
-    note: "Return to the hotel around 8:00–9:00 PM • Delicious Dinner • Bonfire & Music • Overnight stay at the hotel in Manali.",
+    note: "DJ Party + Bonfire Celebration + Special Jamming Night with Aryan Singh & Sumit Sharma • Overnight Stay In Manali.",
   },
   {
     day: "DAY 3",
-    date: "24th January",
-    title: "Local Sightseeing & Return Journey",
-    timing: "Return Journey: 4:00–5:00 PM",
+    date: "25th January",
+    title: "Explore Kasol & Depart",
     points: [
-      "Wake up in the beautiful mountains of Manali.",
-      "Enjoy a delicious breakfast at the hotel.",
-      "Freshen up, pack your bags and proceed with checkout.",
+      "Breakfast At Hotel.",
+      "Checkout From Hotel.",
+      "Explore Kasol & Manikaran in scenic Parvati Valley.",
+      "Return Journey Starts at Night.",
     ],
     places: [
       {
-        name: "Hadimba Devi Temple",
-        description: "Visit the famous ancient temple surrounded by beautiful cedar forests.",
+        name: "Kasol (Parvati Valley)",
+        description:
+          "Breathe in crisp pine air beside the emerald Parvati River and explore iconic riverside cafés.",
       },
       {
-        name: "Jogini Waterfall Trek",
-        description: "Enjoy a refreshing trek amidst nature and breathtaking mountain views.",
+        name: "Manikaran Sahib",
+        description:
+          "Experience the sacred riverside Gurudwara and steaming natural geothermal hot springs.",
       },
     ],
-    note: "After completing sightseeing, begin our return journey towards Jalandhar with music, laughter and unforgettable memories.",
+    note: "Overnight return journey towards Jalandhar after exploring Kasol & Manikaran.",
   },
   {
     day: "DAY 4",
-    date: "25th January",
-    title: "Arrival at Jalandhar",
-    timing: "Arrival Time: 3:00–4:00 AM",
+    date: "26th January",
+    title: "Arrival To Jalandhar",
     points: [
-      "Reach back safely at LPU, Jalandhar.",
-      "End the journey with lots of beautiful memories, new experiences and unforgettable moments!",
+      "Early Morning Arrival To Jalandhar.",
+      "End Of Trip With Beautiful Memories ❤️",
     ],
   },
 ];
 
 export const TRIP_HIGHLIGHTS = [
-  "Overnight road journey",
-  "Snow-covered mountains and adventure",
-  "Manali's famous sightseeing attractions",
-  "Bonfire, music and delicious dinner",
-  "Fun, laughter and unforgettable memories with friends",
+  "Truerise Travels Confirmed Group Departure",
+  "Manali, Solang Valley, Atal Tunnel & Sissu",
+  "Kasol Parvati Valley & Manikaran Hot Springs",
+  "Special Jamming with Aryan Singh & Sumit Sharma",
+  "4-Star Hotel Stay, DJ Party & Bonfire Both Days",
 ];
 
 export const INCLUSIONS = [
-  "Round-trip overnight vehicle travel (LPU, Jalandhar ↔ Manali)",
-  "Hotel stay in Manali (Day 2 check-in to Day 3 checkout)",
-  "Day 2 Breakfast & Dinner at the hotel",
-  "Day 3 Breakfast at the hotel",
-  "Bonfire & music night on Day 2",
-  "Sightseeing visits: Solang Valley, Atal Tunnel, Sissu Valley, Mall Road, Hadimba Devi Temple & Jogini Waterfall Trek",
+  "4 Star Hotel Stay (As Per Sharing)",
+  "2 Breakfasts + 2 Dinners",
+  "DJ Party Both Days",
+  "Bonfire Night Both Days",
+  "Complete Transportation",
 ];
 
+export const INCLUSIONS_NOTE =
+  "Note: Local Conveyance / Bike / Cab At Extra Cost";
+
 export const EXCLUSIONS = [
-  "Refreshments and personal purchases during the road journey (explicitly excluded)",
-  "Lunches and personal café/shopping expenses on Mall Road",
-  "Optional snow adventure activities or gear rentals at Solang Valley",
-  "Any personal expenses or items not mentioned in the confirmed inclusions",
+  "Local Transport",
+  "Lunch & Personal Expenses",
+  "Adventure Activities (Paragliding, Skiing, Zipline, etc.)",
+  "Entry Tickets / Heater Charges",
+  "Anything Not Mentioned In Inclusions",
+];
+
+export const TERMS_AND_CONDITIONS = [
+  "Hotel Rooms Subject To Availability At Time Of Booking",
+  "Itinerary / Party Events Are Weather & Authority Dependent",
+  "No Refund On Last Moment Cancellations",
+  "Any Damage To Property During Trip Is Chargeable",
 ];
 
 export interface GalleryItem {
@@ -161,6 +234,27 @@ export interface GalleryItem {
 }
 
 export const GALLERY_ITEMS: GalleryItem[] = [
+  {
+    src: "/images/kasol-parvati-valley.jpeg",
+    title: "Kasol & Parvati River",
+    category: "destinations",
+    caption:
+      "Turquoise Parvati River, pine-draped peaks, and cozy fairy-lit cafés in Kasol",
+  },
+  {
+    src: "/images/manikaran-sahib.jpeg",
+    title: "Manikaran Sahib & Hot Springs",
+    category: "destinations",
+    caption:
+      "Sacred golden-domed Gurudwara beside steaming geothermal springs & rushing waters",
+  },
+  {
+    src: "/images/kasol-cafes-bonfire.jpeg",
+    title: "Kasol Cafés & Bonfire Vibes",
+    category: "destinations",
+    caption:
+      "Warm mountain chai, glowing bonfires, and twilight acoustic vibes in Parvati Valley",
+  },
   {
     src: "/images/atal-tunnel.jpeg",
     title: "Atal Tunnel, Rohtang",
@@ -180,16 +274,10 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     caption: "Ancient cedar forest temple dusted in winter snow",
   },
   {
-    src: "/images/jogini-waterfall.jpeg",
-    title: "Jogini Waterfall Trek",
-    category: "destinations",
-    caption: "Scenic snowy cliff waterfall along the Jogini trail",
-  },
-  {
     src: "/images/room-mountain-view.jpeg",
     title: "Snow Peak View Room",
     category: "stay",
-    caption: "Warm wooden interiors overlooking Himalayan snow peaks",
+    caption: "4-Star warm wooden interiors overlooking Himalayan snow peaks",
   },
   {
     src: "/images/room-attic.jpeg",
@@ -224,8 +312,8 @@ export const GALLERY_ITEMS: GalleryItem[] = [
 ];
 
 export const CONFIRMATION_LINES = [
-  "Thank You for Choosing Safarnama!",
-  "Your Manali Winter Trip registration has been submitted successfully.",
+  "Thank You for Choosing Safarnama & Truerise Travels!",
+  "Your Manali – Kasol Special registration has been submitted successfully.",
   "Your payment is currently pending verification. Our team will confirm your registration after checking your payment details.",
-  "Get ready for an unforgettable mountain experience!",
+  "Get ready for an unforgettable mountain, bonfire, and jamming experience!",
 ];

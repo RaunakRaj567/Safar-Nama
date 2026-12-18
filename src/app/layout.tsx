@@ -15,9 +15,9 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "SAFARNAMA – Manali Winter Trip | 22nd – 25th January",
+  title: "SAFARNAMA × TRUERISE TRAVELS – Manali – Kasol Special | 22nd – 26th January",
   description:
-    "Escape to the Mountains with Safarnama. 3 Nights / 2 Days Sightseeing Manali Winter Trip from LPU, Jalandhar. Early Bird offer ₹3,999 per person.",
+    "Confirmed group departure from Jalandhar! Manali, Solang Valley, Atal Tunnel, Sissu, Kasol & Manikaran with 4-Star Stay, DJ & Bonfire nights, and Special Jamming with Aryan Singh & Sumit Sharma.",
 };
 
 export const viewport: Viewport = {

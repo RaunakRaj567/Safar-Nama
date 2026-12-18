@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Clock, Compass, MapPin } from "lucide-react";
-import { ITINERARY, TRIP_HIGHLIGHTS } from "@/lib/trip-data";
+import { Calendar, Compass, MapPin } from "lucide-react";
+import { ITINERARY, TRIP_HIGHLIGHTS, TRIP_INFO } from "@/lib/trip-data";
 
 const DAY_ACCENTS = [
   { border: "border-l-[#0284C7]", badge: "bg-[#0284C7] text-white", tag: "text-[#0284C7]" },
   { border: "border-l-[#0F766E]", badge: "bg-[#0F766E] text-white", tag: "text-[#0F766E]" },
   { border: "border-l-[#EA580C]", badge: "bg-[#EA580C] text-white", tag: "text-[#EA580C]" },
+  { border: "border-l-[#7C3AED]", badge: "bg-[#7C3AED] text-white", tag: "text-[#7C3AED]" },
   { border: "border-l-[#0C1B2A]", badge: "bg-[#0C1B2A] text-white", tag: "text-[#0C1B2A]" },
 ];
 
@@ -24,11 +25,11 @@ export default function ItinerarySection() {
               Trip Schedule
             </p>
             <h2 className="mt-1.5 font-serif text-2xl font-bold text-[#0C1B2A] sm:text-4xl">
-              Day-Wise Manali Itinerary
+              Day-Wise Manali – Kasol Itinerary
             </h2>
           </div>
           <p className="text-xs font-medium text-slate-500 sm:text-sm">
-            22nd – 25th January • 3 Nights / 2 Days Sightseeing • LPU, Jalandhar
+            {TRIP_INFO.dates} • {TRIP_INFO.duration} • Pickup: {TRIP_INFO.departurePoint}
           </p>
         </div>
 
@@ -61,11 +62,11 @@ export default function ItinerarySection() {
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className={`rounded-md px-2.5 py-1 text-[11px] font-bold ${accent.badge}`}>
-                    {item.day} – {item.date}
+                    {item.day}
                   </span>
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600">
-                    <Clock className="h-3.5 w-3.5 text-slate-400" />
-                    {item.timing}
+                    <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                    {item.date}
                   </span>
                 </div>
                 <h3 className="mt-3 text-lg font-extrabold text-[#0C1B2A]">
@@ -114,19 +115,23 @@ export default function ItinerarySection() {
         <div className="mt-8 hidden gap-5 lg:grid lg:grid-cols-2">
           {ITINERARY.map((item, idx) => {
             const accent = DAY_ACCENTS[idx % DAY_ACCENTS.length];
+            const isLastOdd =
+              ITINERARY.length % 2 === 1 && idx === ITINERARY.length - 1;
             return (
               <article
                 key={item.day}
-                className={`flex flex-col justify-between rounded-xl border border-slate-200 border-l-4 bg-white p-6 shadow-xs transition hover:shadow-md ${accent.border}`}
+                className={`flex flex-col justify-between rounded-xl border border-slate-200 border-l-4 bg-white p-6 shadow-xs transition hover:shadow-md ${
+                  accent.border
+                } ${isLastOdd ? "lg:col-span-2" : ""}`}
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className={`rounded-md px-2.5 py-1 text-xs font-bold tracking-wide ${accent.badge}`}>
-                      {item.day} – {item.date}
+                      {item.day}
                     </span>
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-                      <Clock className="h-3.5 w-3.5 text-slate-400" />
-                      {item.timing}
+                      <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                      {item.date}
                     </span>
                   </div>
                   <h3 className="mt-3.5 text-xl font-extrabold text-[#0C1B2A]">

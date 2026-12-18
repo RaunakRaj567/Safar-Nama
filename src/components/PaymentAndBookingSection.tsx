@@ -65,6 +65,7 @@ export default function PaymentAndBookingSection({
   const [phone, setPhone] = useState("");
   const [studentRegNo, setStudentRegNo] = useState("");
   const [utrNumber, setUtrNumber] = useState("");
+  const [referralSource, setReferralSource] = useState("");
   const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
@@ -111,7 +112,7 @@ export default function PaymentAndBookingSection({
       pn: upi.pn,
       am: String(totalAmount),
       cu: "INR",
-      tn: `Safarnama Manali ${participants}P`,
+      tn: `Safarnama Manali Kasol ${participants}P`,
     });
     return `upi://pay?${params.toString()}`;
   }, [upi.pa, upi.pn, totalAmount, participants]);
@@ -252,6 +253,10 @@ export default function PaymentAndBookingSection({
       setErrorMsg("Please enter a valid Transaction ID / UTR Number (at least 8 characters).");
       return;
     }
+    if (referralSource.trim().length < 2) {
+      setErrorMsg("Please tell us how you came to know about us.");
+      return;
+    }
     if (!screenshotFile) {
       setErrorMsg("Please upload your PhonePe / UPI payment screenshot.");
       return;
@@ -266,6 +271,7 @@ export default function PaymentAndBookingSection({
       fd.append("studentRegNo", studentRegNo.trim().toUpperCase());
       fd.append("participants", String(participants));
       fd.append("utrNumber", utrNumber.replace(/\s+/g, "").toUpperCase());
+      fd.append("referralSource", referralSource.trim());
       fd.append("paymentScreenshot", screenshotFile);
 
       const res = await fetch("/api/registrations", {
@@ -312,6 +318,7 @@ export default function PaymentAndBookingSection({
     setPhone("");
     setStudentRegNo("");
     setUtrNumber("");
+    setReferralSource("");
     setParticipants(1);
     handleFileChange(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -758,6 +765,22 @@ export default function PaymentAndBookingSection({
                         className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 font-mono text-sm uppercase text-[#0C1B2A] outline-none transition focus:border-[#0284C7] focus:ring-2 focus:ring-sky-100"
                       />
                     </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-xs font-bold text-[#0C1B2A]">
+                      Where did you come to know about us?{" "}
+                      <span className="text-rose-600">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      maxLength={200}
+                      value={referralSource}
+                      onChange={(e) => setReferralSource(e.target.value)}
+                      placeholder="e.g. Instagram, Friend's name, Campus poster, WhatsApp..."
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0C1B2A] outline-none transition focus:border-[#0284C7] focus:ring-2 focus:ring-sky-100"
+                    />
                   </div>
 
                   {/* Screenshot Upload with Preview */}

@@ -8,6 +8,7 @@ import {
   Mail,
   MapPin,
   MessageCircle,
+  Music,
   Phone,
   Play,
   Snowflake,
@@ -52,48 +53,60 @@ export default function HeroSection({
         <div className="grid items-end gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Left Hero Story */}
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#0C1B2A]/60 px-3.5 py-1.5 text-xs font-semibold text-sky-100 backdrop-blur-sm">
-              <Snowflake className="h-3.5 w-3.5 text-sky-300" />
-              <span>{TRIP_INFO.dates}</span>
-              <span className="text-white/40">|</span>
-              <span>{TRIP_INFO.duration}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#0C1B2A]/65 px-3.5 py-1.5 text-xs font-semibold text-sky-100 backdrop-blur-sm">
+                <Snowflake className="h-3.5 w-3.5 text-sky-300" />
+                <span>{TRIP_INFO.dates}</span>
+                <span className="text-white/40">|</span>
+                <span>{TRIP_INFO.duration}</span>
+              </div>
+              <span className="inline-flex items-center rounded-full border border-amber-300/40 bg-amber-500/20 px-3 py-1.5 text-[11px] font-extrabold tracking-wide text-amber-200 backdrop-blur-sm">
+                {TRIP_INFO.partnerBanner}
+              </span>
             </div>
 
             <h1 className="mt-4 font-serif text-3xl font-bold leading-[1.15] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] sm:text-5xl lg:text-[52px]">
               {TRIP_INFO.heroHeading}
             </h1>
 
-            <p className="mt-4 max-w-xl rounded-xl bg-[#0C1B2A]/45 px-3.5 py-2.5 text-sm leading-relaxed text-white backdrop-blur-[2px] sm:text-base">
+            <p className="mt-4 max-w-xl rounded-xl bg-[#0C1B2A]/50 px-3.5 py-2.5 text-sm leading-relaxed text-white backdrop-blur-[2px] sm:text-base">
               {TRIP_INFO.heroDescription}
             </p>
 
             {/* Clean Editorial Metadata Strip */}
             <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold text-white">
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#0C1B2A]/60 px-3 py-1.5 backdrop-blur-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#0C1B2A]/65 px-3 py-1.5 backdrop-blur-sm">
                 <MapPin className="h-3.5 w-3.5 text-[#FB923C]" />
-                Ex-{TRIP_INFO.departurePoint}
+                Pickup: {TRIP_INFO.departurePoint}
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#0C1B2A]/60 px-3 py-1.5 backdrop-blur-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#0C1B2A]/65 px-3 py-1.5 backdrop-blur-sm">
                 <Calendar className="h-3.5 w-3.5 text-sky-300" />
-                Departs 22 Jan, 7:00 PM
+                {TRIP_INFO.dates}
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#0C1B2A]/60 px-3 py-1.5 backdrop-blur-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#0C1B2A]/65 px-3 py-1.5 backdrop-blur-sm">
                 <Flame className="h-3.5 w-3.5 text-amber-300" />
-                Bonfire, Music &amp; Snow Treks
+                DJ Party &amp; Bonfire Both Days
               </span>
+              <a
+                href="#jamming-special"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/50 bg-amber-500/25 px-3 py-1.5 font-extrabold text-amber-100 backdrop-blur-sm transition hover:bg-amber-500/40"
+              >
+                <Music className="h-3.5 w-3.5 text-amber-300" />
+                Special Jamming: Aryan Singh &amp; Sumit Sharma
+              </a>
             </div>
 
             {/* Real Photo Strip — Links to Gallery */}
             <a
               href="#gallery"
-              className="group mt-6 inline-flex items-center gap-3 rounded-2xl border border-white/15 bg-[#0C1B2A]/60 p-2 pr-4 backdrop-blur-sm transition hover:border-sky-300/60 hover:bg-[#0C1B2A]/80"
+              className="group mt-6 inline-flex items-center gap-3 rounded-2xl border border-white/15 bg-[#0C1B2A]/65 p-2 pr-4 backdrop-blur-sm transition hover:border-sky-300/60 hover:bg-[#0C1B2A]/80"
             >
               <div className="flex -space-x-2.5">
                 {[
+                  { src: "/images/kasol-parvati-valley.jpeg", alt: "Kasol Parvati Valley" },
+                  { src: "/images/manikaran-sahib.jpeg", alt: "Manikaran Sahib" },
                   { src: "/images/sissu-valley.jpeg", alt: "Sissu Valley" },
-                  { src: "/images/hadimba-temple.jpeg", alt: "Hadimba Temple" },
-                  { src: "/images/jogini-waterfall.jpeg", alt: "Jogini Waterfall" },
-                  { src: "/images/room-mountain-view.jpeg", alt: "Manali Stay" },
+                  { src: "/images/room-mountain-view.jpeg", alt: "4-Star Manali Stay" },
                 ].map((thumb) => (
                   <img
                     key={thumb.src}
@@ -105,10 +118,10 @@ export default function HeroSection({
               </div>
               <div className="text-xs leading-snug text-slate-100">
                 <p className="font-bold text-white">
-                  Solang • Atal Tunnel • Sissu • Hadimba
+                  Manali • Solang • Atal Tunnel • Kasol • Manikaran
                 </p>
                 <p className="text-slate-200 group-hover:text-sky-200">
-                  Real Manali snow views &amp; wooden hotel rooms →
+                  Preview Kasol, Manikaran, snow peaks &amp; 4-star rooms →
                 </p>
               </div>
             </a>
@@ -264,7 +277,7 @@ export default function HeroSection({
           >
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
               <span className="text-sm font-bold text-white">
-                Safarnama – Manali Winter Preview
+                Safarnama – Manali – Kasol Preview
               </span>
               <button
                 type="button"

@@ -233,6 +233,7 @@ export default function AdminPage() {
       "Unit Price",
       "Total Amount",
       "UTR",
+      "Heard About Us",
       "Status",
       "Ticket Code",
       "Rejection Reason",
@@ -249,6 +250,7 @@ export default function AdminPage() {
       r.lockedUnitPrice,
       r.totalAmount,
       r.utrNumber,
+      r.referralSource || "",
       r.status,
       r.ticketCode || "",
       r.rejectionReason || "",
@@ -781,6 +783,12 @@ export default function AdminPage() {
                     <dt className="text-slate-500">Transaction ID / UTR</dt>
                     <dd className="font-mono text-sm font-black text-sky-900">
                       {selected.utrNumber}
+                    </dd>
+                  </div>
+                  <div className="col-span-2">
+                    <dt className="text-slate-500">Heard About Us</dt>
+                    <dd className="font-semibold text-[#081529]">
+                      {selected.referralSource || "—"}
                     </dd>
                   </div>
                 </dl>

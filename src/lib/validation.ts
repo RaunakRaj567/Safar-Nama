@@ -36,6 +36,11 @@ export const registrationSchema = z.object({
     .refine((val) => /^[A-Z0-9]{8,30}$/.test(val), {
       message: "Enter a valid Transaction ID / UTR number (8–30 alphanumeric characters)",
     }),
+  referralSource: z
+    .string()
+    .trim()
+    .min(2, "Please tell us how you came to know about us")
+    .max(200, "Response is too long (max 200 characters)"),
 });
 
 export const MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024; // 5 MB

@@ -28,7 +28,7 @@ export default function Navbar() {
               SAFARNAMA
             </span>
             <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#0284C7]">
-              Manali Winter Trip
+              Manali – Kasol Special
             </span>
           </div>
         </Link>

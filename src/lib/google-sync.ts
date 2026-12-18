@@ -85,6 +85,7 @@ export interface SheetRegistrationRow {
   status: string;
   ticketCode: string;
   notes: string;
+  referralSource: string;
 }
 
 export async function appendRegistrationToSheet(row: SheetRegistrationRow): Promise<boolean> {
@@ -99,13 +100,13 @@ export async function appendRegistrationToSheet(row: SheetRegistrationRow): Prom
     // Ensure header row exists if sheet is empty
     const headerCheck = await sheets.spreadsheets.values.get({
       spreadsheetId,
-      range: `${tab}!A1:O1`,
+      range: `${tab}!A1:P1`,
     });
 
     if (!headerCheck.data.values || headerCheck.data.values.length === 0) {
       await sheets.spreadsheets.values.update({
         spreadsheetId,
-        range: `${tab}!A1:O1`,
+        range: `${tab}!A1:P1`,
         valueInputOption: "RAW",
         requestBody: {
           values: [
@@ -125,6 +126,7 @@ export async function appendRegistrationToSheet(row: SheetRegistrationRow): Prom
               "Status",
               "Ticket Code",
               "Admin Notes",
+              "Heard About Us",
             ],
           ],
         },
@@ -133,7 +135,7 @@ export async function appendRegistrationToSheet(row: SheetRegistrationRow): Prom
 
     await sheets.spreadsheets.values.append({
       spreadsheetId,
-      range: `${tab}!A:O`,
+      range: `${tab}!A:P`,
       valueInputOption: "USER_ENTERED",
       requestBody: {
         values: [
@@ -153,6 +155,7 @@ export async function appendRegistrationToSheet(row: SheetRegistrationRow): Prom
             row.status,
             row.ticketCode,
             row.notes,
+            row.referralSource,
           ],
         ],
       },

@@ -167,7 +167,7 @@ function TrackContent() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-sky-300">
-                    SAFARNAMA – MANALI WINTER TRIP
+                    SAFARNAMA × TRUERISE TRAVELS – MANALI – KASOL SPECIAL
                   </p>
                   <h2 className="mt-0.5 font-mono text-lg font-extrabold">
                     {result.registrationCode}
@@ -224,14 +224,14 @@ function TrackContent() {
                 <div>
                   <span className="block text-slate-500">Trip Dates</span>
                   <strong className="text-sm text-[#081529]">
-                    22 – 25 Jan
+                    22 – 26 Jan
                   </strong>
                 </div>
                 <div>
-                  <span className="block text-slate-500">Departure</span>
+                  <span className="block text-slate-500">Pickup Point</span>
                   <strong className="inline-flex items-center gap-1 text-sm text-[#081529]">
                     <MapPin className="h-3.5 w-3.5 text-sky-600" />
-                    LPU, 7:00 PM
+                    Jalandhar
                   </strong>
                 </div>
               </div>
@@ -261,8 +261,8 @@ function TrackContent() {
                         {result.ticketCode}
                       </p>
                       <p className="mt-1 text-xs text-slate-600">
-                        Show this QR pass at LPU, Jalandhar boarding point on 22nd
-                        January at 7:00 PM.
+                        Show this QR pass at the Jalandhar pickup point on 22nd
+                        January.
                       </p>
                       <button
                         type="button"

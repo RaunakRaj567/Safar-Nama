@@ -23,6 +23,7 @@ export async function POST(req: NextRequest) {
       studentRegNo: String(formData.get("studentRegNo") ?? ""),
       participants: formData.get("participants") ?? "1",
       utrNumber: String(formData.get("utrNumber") ?? ""),
+      referralSource: String(formData.get("referralSource") ?? ""),
     };
 
     const parsed = registrationSchema.safeParse(rawFields);
@@ -92,6 +93,7 @@ export async function POST(req: NextRequest) {
       status: "Pending Verification",
       ticketCode: "",
       notes: "",
+      referralSource: record.referralSource,
     });
 
     if (driveRes?.webViewLink || sheetSynced) {

@@ -26,10 +26,10 @@ export default function GallerySection() {
               Visual Preview
             </p>
             <h2 className="mt-1.5 font-serif text-2xl font-bold text-[#0C1B2A] sm:text-4xl">
-              Manali Snow &amp; Stay Gallery
+              Manali, Kasol &amp; Manikaran Gallery
             </h2>
             <p className="mt-1 text-sm text-slate-600">
-              Tap any photograph to enlarge — snowy peaks, valleys, and hotel rooms.
+              Tap any photograph to enlarge — Kasol riverside cafés, Manikaran hot springs, snowy peaks, and 4-star hotel rooms.
             </p>
           </div>
 
