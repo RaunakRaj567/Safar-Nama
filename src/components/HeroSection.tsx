@@ -94,6 +94,12 @@ export default function HeroSection({
                 <Music className="h-3.5 w-3.5 text-amber-300" />
                 Special Jamming: Aryan Singh &amp; Sumit Sharma
               </a>
+              <a
+                href="#jamming-special"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300/40 bg-sky-500/20 px-3 py-1.5 font-bold text-sky-100 backdrop-blur-sm transition hover:bg-sky-500/35"
+              >
+                🏆 Exciting Group Activities • Special Prizes to Winners
+              </a>
             </div>
 
             {/* Real Photo Strip — Links to Gallery */}
@@ -208,14 +214,16 @@ export default function HeroSection({
               <p className="mt-2 text-xs leading-relaxed text-slate-600">
                 {pricing.isEarlyBirdActive ? (
                   <>
-                    First <strong>50 confirmed</strong> registrations pay ₹3,999
-                    per person. Price automatically switches to{" "}
-                    <strong>₹4,200/person</strong> after 50 slots.
+                    First <strong>{pricing.earlyBirdLimit} confirmed</strong> registrations pay ₹
+                    {pricing.earlyBirdPrice.toLocaleString("en-IN")} per person. Price automatically switches to{" "}
+                    <strong>₹{pricing.regularOfferPrice.toLocaleString("en-IN")}/person</strong> after {pricing.earlyBirdLimit} slots.
                   </>
                 ) : (
                   <>
-                    All 50 Early Bird slots are confirmed. Current package price
-                    is <strong>₹4,200 per person</strong> (₹800 off ₹5,000).
+                    All {pricing.earlyBirdLimit} Early Bird slots are confirmed. Current package price is{" "}
+                    <strong>₹{pricing.regularOfferPrice.toLocaleString("en-IN")} per person</strong> (₹
+                    {(pricing.originalPrice - pricing.regularOfferPrice).toLocaleString("en-IN")} off ₹
+                    {pricing.originalPrice.toLocaleString("en-IN")}).
                   </>
                 )}
               </p>

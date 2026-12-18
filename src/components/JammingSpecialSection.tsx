@@ -1,5 +1,5 @@
-import { Flame, Instagram, Music, Sparkles } from "lucide-react";
-import { JAMMING_SPECIAL } from "@/lib/trip-data";
+import { Flame, Gift, Instagram, Music, Sparkles, Trophy } from "lucide-react";
+import { GROUP_ACTIVITIES_PLACEHOLDER, JAMMING_SPECIAL } from "@/lib/trip-data";
 
 export default function JammingSpecialSection() {
   return (
@@ -79,6 +79,35 @@ export default function JammingSpecialSection() {
                 </a>
               </div>
             ))}
+          </div>
+        </div>
+
+        {/* Exciting Group Activities Placeholder Banner */}
+        <div className="mt-8 rounded-2xl border border-dashed border-amber-300/60 bg-gradient-to-r from-amber-500/15 via-[#EA580C]/15 to-fuchsia-500/15 p-5 backdrop-blur-md sm:p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300">
+                <Trophy className="h-6 w-6" />
+              </div>
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-200">
+                  <Gift className="h-3 w-3" />
+                  {GROUP_ACTIVITIES_PLACEHOLDER.badge}
+                </span>
+                <h3 className="mt-1.5 text-base font-extrabold text-white sm:text-xl">
+                  {GROUP_ACTIVITIES_PLACEHOLDER.title}
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-200 sm:text-sm">
+                  {GROUP_ACTIVITIES_PLACEHOLDER.description}
+                </p>
+              </div>
+            </div>
+            <a
+              href="#book-now"
+              className="inline-flex shrink-0 items-center justify-center rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-extrabold text-[#0C1B2A] shadow-sm transition hover:bg-amber-300"
+            >
+              Join &amp; Compete
+            </a>
           </div>
         </div>
       </div>

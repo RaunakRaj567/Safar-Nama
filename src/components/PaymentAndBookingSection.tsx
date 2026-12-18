@@ -359,8 +359,8 @@ export default function PaymentAndBookingSection({
 
               <p className="mt-1.5 text-xs text-slate-600 sm:text-sm">
                 {pricing.isEarlyBirdActive
-                  ? "First 50 confirmed registrations pay ₹3,999/person. After 50 confirmed slots, new registrations switch to ₹4,200/person."
-                  : "All 50 Early Bird slots are confirmed. Current offer price is ₹4,200 per person."}
+                  ? `First ${pricing.earlyBirdLimit} confirmed registrations pay ₹${pricing.earlyBirdPrice.toLocaleString("en-IN")}/person. After ${pricing.earlyBirdLimit} confirmed slots, new registrations switch to ₹${pricing.regularOfferPrice.toLocaleString("en-IN")}/person.`
+                  : `All ${pricing.earlyBirdLimit} Early Bird slots are confirmed. Current offer price is ₹${pricing.regularOfferPrice.toLocaleString("en-IN")} per person.`}
               </p>
             </div>
 

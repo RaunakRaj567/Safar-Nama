@@ -194,7 +194,7 @@ export default function ItinerarySection() {
               Reserve Your Seat
             </a>
           </div>
-          <div className="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {TRIP_HIGHLIGHTS.map((hl) => (
               <div
                 key={hl}

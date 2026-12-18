@@ -85,7 +85,9 @@ export async function POST(req: NextRequest) {
       studentRegNo: record.studentRegNo,
       participants: record.participants,
       pricingTier:
-        record.pricingTier === "early_bird" ? "Early Bird (₹3,999)" : "Standard Offer (₹4,200)",
+        record.pricingTier === "early_bird"
+          ? `Early Bird (₹${record.lockedUnitPrice.toLocaleString("en-IN")})`
+          : `Standard Offer (₹${record.lockedUnitPrice.toLocaleString("en-IN")})`,
       lockedUnitPrice: record.lockedUnitPrice,
       totalAmount: record.totalAmount,
       utrNumber: record.utrNumber,

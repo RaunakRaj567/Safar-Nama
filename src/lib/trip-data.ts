@@ -1,7 +1,7 @@
 export const PRICING_RULES = {
   originalPrice: 5000,
-  earlyBirdPrice: 3999,
-  regularOfferPrice: 4200,
+  earlyBirdPrice: 4199,
+  regularOfferPrice: 4499,
   earlyBirdLimit: 50,
   earlyBirdUiOffset: 17,
 } as const;
@@ -197,8 +197,16 @@ export const TRIP_HIGHLIGHTS = [
   "Manali, Solang Valley, Atal Tunnel & Sissu",
   "Kasol Parvati Valley & Manikaran Hot Springs",
   "Special Jamming with Aryan Singh & Sumit Sharma",
+  "Exciting Group Activities with Special Prizes to Winners",
   "4-Star Hotel Stay, DJ Party & Bonfire Both Days",
 ];
+
+export const GROUP_ACTIVITIES_PLACEHOLDER = {
+  badge: "Group Activities • Fun & Rewards",
+  title: "Exciting Group Activities with Special Prizes to Winners",
+  description:
+    "Team ice-breakers, bonfire games, musical challenges & surprise competitions throughout the trip — special prizes await the winners!",
+} as const;
 
 export const INCLUSIONS = [
   "4 Star Hotel Stay (As Per Sharing)",
@@ -266,6 +274,12 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: "Sissu Valley & Snow Peaks",
     category: "destinations",
     caption: "Crystal mountain river and snow-blanketed valley views",
+  },
+  {
+    src: "/images/jogini-waterfall.jpeg",
+    title: "Snow-Framed Himalayan Waterfall",
+    category: "destinations",
+    caption: "Scenic cascading cliffside waterfall framed by winter snow in Manali",
   },
   {
     src: "/images/hadimba-temple.jpeg",
