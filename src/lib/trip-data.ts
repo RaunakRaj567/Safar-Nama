@@ -23,14 +23,14 @@ export function getEarlyBirdDisplayStats(
 
 export const TRIP_INFO = {
   brand: "SAFARNAMA",
-  partnerBanner: "TRUERISE TRAVELS — CONFIRMED GROUP DEPARTURE",
+  partnerBanner: "CONFIRMED GROUP DEPARTURE",
   tripName: "Manali – Kasol Special",
   dates: "22nd January – 26th January",
   duration: "4 Nights / 3 Days Sightseeing",
-  departurePoint: "Jalandhar",
+  departurePoint: "LPU",
   heroHeading: "Manali – Kasol Special",
   heroDescription:
-    "Truerise Travels Confirmed Group Departure from Jalandhar! Experience snow-draped Solang Valley, Atal Tunnel & Sissu, vibrant Kasol cafés, sacred Manikaran hot springs, DJ & bonfire nights, plus a Special Jamming Night with Aryan Singh & Sumit Sharma.",
+    "Confirmed Group Departure from LPU! Experience snow-draped Solang Valley, Atal Tunnel & Sissu, vibrant Kasol cafés, sacred Manikaran hot springs, DJ & bonfire nights, plus a Special Jamming Night with Aryan Singh & Sumit Sharma.",
 } as const;
 
 export interface JammingArtist {
@@ -86,12 +86,12 @@ export const ITINERARY: ItineraryDay[] = [
   {
     day: "DAY 0",
     date: "22nd January",
-    title: "Pickup From Jalandhar",
+    title: "Pickup From LPU",
     points: [
-      "Evening Pickup From Jalandhar.",
+      "Evening Pickup From LPU.",
       "Overnight Journey To Manali with music, group introductions, and mountain road-trip vibes.",
     ],
-    note: "Pickup Point: Jalandhar • Carry warm layers and essentials for the overnight mountain journey.",
+    note: "Pickup Point: LPU • Carry warm layers and essentials for the overnight mountain journey.",
   },
   {
     day: "DAY 1",
@@ -179,21 +179,21 @@ export const ITINERARY: ItineraryDay[] = [
           "Experience the sacred riverside Gurudwara and steaming natural geothermal hot springs.",
       },
     ],
-    note: "Overnight return journey towards Jalandhar after exploring Kasol & Manikaran.",
+    note: "Overnight return journey towards LPU after exploring Kasol & Manikaran.",
   },
   {
     day: "DAY 4",
     date: "26th January",
-    title: "Arrival To Jalandhar",
+    title: "Arrival To LPU",
     points: [
-      "Early Morning Arrival To Jalandhar.",
+      "Early Morning Arrival To LPU.",
       "End Of Trip With Beautiful Memories ❤️",
     ],
   },
 ];
 
 export const TRIP_HIGHLIGHTS = [
-  "Truerise Travels Confirmed Group Departure",
+  "Confirmed Group Departure",
   "Manali, Solang Valley, Atal Tunnel & Sissu",
   "Kasol Parvati Valley & Manikaran Hot Springs",
   "Special Jamming with Aryan Singh & Sumit Sharma",
@@ -326,7 +326,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
 ];
 
 export const CONFIRMATION_LINES = [
-  "Thank You for Choosing Safarnama & Truerise Travels!",
+  "Thank You for Choosing Safarnama!",
   "Your Manali – Kasol Special registration has been submitted successfully.",
   "Your payment is currently pending verification. Our team will confirm your registration after checking your payment details.",
   "Get ready for an unforgettable mountain, bonfire, and jamming experience!",

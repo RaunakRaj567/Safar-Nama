@@ -167,7 +167,7 @@ function TrackContent() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-sky-300">
-                    SAFARNAMA × TRUERISE TRAVELS – MANALI – KASOL SPECIAL
+                    SAFARNAMA – MANALI – KASOL SPECIAL
                   </p>
                   <h2 className="mt-0.5 font-mono text-lg font-extrabold">
                     {result.registrationCode}
@@ -231,7 +231,7 @@ function TrackContent() {
                   <span className="block text-slate-500">Pickup Point</span>
                   <strong className="inline-flex items-center gap-1 text-sm text-[#081529]">
                     <MapPin className="h-3.5 w-3.5 text-sky-600" />
-                    Jalandhar
+                    LPU
                   </strong>
                 </div>
               </div>
@@ -261,7 +261,7 @@ function TrackContent() {
                         {result.ticketCode}
                       </p>
                       <p className="mt-1 text-xs text-slate-600">
-                        Show this QR pass at the Jalandhar pickup point on 22nd
+                        Show this QR pass at the LPU pickup point on 22nd
                         January.
                       </p>
                       <button
