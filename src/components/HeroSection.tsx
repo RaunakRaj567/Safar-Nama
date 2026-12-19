@@ -285,7 +285,7 @@ export default function HeroSection({
           >
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
               <span className="text-sm font-bold text-white">
-                Safarnama – Manali – Kasol Preview
+                Tripsathi – Manali – Kasol Preview
               </span>
               <button
                 type="button"

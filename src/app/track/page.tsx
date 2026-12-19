@@ -48,7 +48,7 @@ function TrackContent() {
         studentRegNo: result.studentRegNo,
         name: result.fullName,
         pax: result.participants,
-        trip: "SAFARNAMA-MANALI-JAN22",
+        trip: "TRIPSATHI-MANALI-JAN22",
       });
       QRCode.toDataURL(payload, { width: 220, margin: 1 })
         .then(setTicketQr)
@@ -167,7 +167,7 @@ function TrackContent() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-sky-300">
-                    SAFARNAMA – MANALI – KASOL SPECIAL
+                    TRIPSATHI – MANALI – KASOL SPECIAL
                   </p>
                   <h2 className="mt-0.5 font-mono text-lg font-extrabold">
                     {result.registrationCode}

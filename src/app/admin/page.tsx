@@ -264,7 +264,7 @@ export default function AdminPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `safarnama-registrations-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `tripsathi-registrations-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -367,7 +367,7 @@ export default function AdminPage() {
             <ShieldCheck className="h-6 w-6 text-sky-400" />
             <div>
               <h1 className="text-sm font-extrabold sm:text-base">
-                SAFARNAMA ADMIN
+                TRIPSATHI ADMIN
               </h1>
               <p className="text-[11px] text-sky-300">
                 Signed in as {adminUser}

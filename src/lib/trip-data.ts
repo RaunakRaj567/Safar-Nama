@@ -22,7 +22,7 @@ export function getEarlyBirdDisplayStats(
 }
 
 export const TRIP_INFO = {
-  brand: "SAFARNAMA",
+  brand: "TRIPSATHI",
   partnerBanner: "CONFIRMED GROUP DEPARTURE",
   tripName: "Manali – Kasol Special",
   dates: "22nd January – 26th January",
@@ -67,10 +67,10 @@ export const ENQUIRY_CONTACT = {
   phoneDisplay: "+91 6206153480",
   phoneHref: "tel:+916206153480",
   whatsappHref:
-    "https://wa.me/916206153480?text=Hi%20Safarnama%2C%20I%20have%20an%20enquiry%20regarding%20the%20Manali%20-%20Kasol%20Special%20Trip.",
+    "https://wa.me/916206153480?text=Hi%20Tripsathi%2C%20I%20have%20an%20enquiry%20regarding%20the%20Manali%20-%20Kasol%20Special%20Trip.",
   email: "kumarbgsrajnish1@gmail.com",
   emailHref:
-    "mailto:kumarbgsrajnish1@gmail.com?subject=Safarnama%20Manali%20-%20Kasol%20Special%20Trip%20Enquiry",
+    "mailto:kumarbgsrajnish1@gmail.com?subject=Tripsathi%20Manali%20-%20Kasol%20Special%20Trip%20Enquiry",
 } as const;
 
 export interface ItineraryDay {
@@ -326,7 +326,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
 ];
 
 export const CONFIRMATION_LINES = [
-  "Thank You for Choosing Safarnama!",
+  "Thank You for Choosing Tripsathi!",
   "Your Manali – Kasol Special registration has been submitted successfully.",
   "Your payment is currently pending verification. Our team will confirm your registration after checking your payment details.",
   "Get ready for an unforgettable mountain, bonfire, and jamming experience!",

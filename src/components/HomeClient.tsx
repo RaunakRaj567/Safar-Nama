@@ -141,7 +141,7 @@ export default function HomeClient({
             </div>
             <div>
               <p className="text-sm font-extrabold tracking-wider text-white">
-                SAFARNAMA – MANALI – KASOL SPECIAL
+                TRIPSATHI – MANALI – KASOL SPECIAL
               </p>
               <p className="text-xs text-slate-400">
                 {TRIP_INFO.dates} • Pickup: {TRIP_INFO.departurePoint}

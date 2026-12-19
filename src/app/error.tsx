@@ -13,7 +13,7 @@ export default function ErrorBoundary({
           Something went wrong
         </h2>
         <p className="mt-2 text-xs text-slate-600">
-          Please refresh the page to load the latest version of Safarnama.
+          Please refresh the page to load the latest version of Tripsathi.
         </p>
         <div className="mt-5 flex justify-center gap-3">
           <button

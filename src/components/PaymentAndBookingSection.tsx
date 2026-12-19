@@ -112,7 +112,7 @@ export default function PaymentAndBookingSection({
       pn: upi.pn,
       am: String(totalAmount),
       cu: "INR",
-      tn: `Safarnama Manali Kasol ${participants}P`,
+      tn: `Tripsathi Manali Kasol ${participants}P`,
     });
     return `upi://pay?${params.toString()}`;
   }, [upi.pa, upi.pn, totalAmount, participants]);
@@ -516,7 +516,7 @@ export default function PaymentAndBookingSection({
                 <>
                   <img
                     src="/images/phonepe-qr.jpeg"
-                    alt="Safarnama Original PhonePe QR Code"
+                    alt="Tripsathi Original PhonePe QR Code"
                     className="h-60 w-60 rounded-lg bg-black object-contain sm:h-68 sm:w-68"
                   />
                   <p className="mt-2.5 text-xs font-bold text-[#0C1B2A]">

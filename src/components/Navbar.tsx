@@ -25,7 +25,7 @@ export default function Navbar() {
           </div>
           <div className="leading-tight">
             <span className="block text-sm font-extrabold tracking-[0.14em] text-[#0C1B2A] sm:text-base">
-              SAFARNAMA
+              TRIPSATHI
             </span>
             <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#0284C7]">
               Manali – Kasol Special

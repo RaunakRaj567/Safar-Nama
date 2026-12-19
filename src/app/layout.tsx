@@ -15,7 +15,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "SAFARNAMA – Manali – Kasol Special | 22nd – 26th January",
+  title: "TRIPSATHI – Manali – Kasol Special | 22nd – 26th January",
   description:
     "Confirmed group departure from LPU! Manali, Solang Valley, Atal Tunnel, Sissu, Kasol & Manikaran with 4-Star Stay, DJ & Bonfire nights, and Special Jamming with Aryan Singh & Sumit Sharma.",
 };
