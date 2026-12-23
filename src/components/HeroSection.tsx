@@ -182,6 +182,27 @@ export default function HeroSection({
                   <span className="break-all">{ENQUIRY_CONTACT.email}</span>
                 </a>
               </div>
+              <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-white/10 pt-2.5 text-xs font-bold">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-rose-200">
+                  Female Enquiry:
+                </span>
+                <a
+                  href={ENQUIRY_CONTACT.femalePhoneHref}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-rose-50 px-3 py-1.5 text-[#0C1B2A] transition hover:bg-rose-100"
+                >
+                  <Phone className="h-3.5 w-3.5 text-rose-600" />
+                  {ENQUIRY_CONTACT.femalePhoneDisplay}
+                </a>
+                <a
+                  href={ENQUIRY_CONTACT.femaleWhatsappHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F766E] px-3 py-1.5 text-white transition hover:bg-[#115E59]"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  WhatsApp
+                </a>
+              </div>
             </div>
           </div>
 
@@ -259,14 +280,35 @@ export default function HeroSection({
                 <ArrowRight className="h-4 w-4" />
               </a>
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-950">
-                <span>Trip Discussion?</span>
-                <a
-                  href={ENQUIRY_CONTACT.phoneHref}
-                  className="font-extrabold text-[#EA580C] hover:underline"
-                >
-                  {ENQUIRY_CONTACT.phoneDisplay}
-                </a>
+              <div className="mt-3 space-y-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-950">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span>Trip Discussion?</span>
+                  <a
+                    href={ENQUIRY_CONTACT.phoneHref}
+                    className="font-extrabold text-[#EA580C] hover:underline"
+                  >
+                    {ENQUIRY_CONTACT.phoneDisplay}
+                  </a>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-amber-200/70 pt-1.5">
+                  <span>Female Enquiry:</span>
+                  <span className="flex items-center gap-2">
+                    <a
+                      href={ENQUIRY_CONTACT.femalePhoneHref}
+                      className="font-extrabold text-rose-700 hover:underline"
+                    >
+                      {ENQUIRY_CONTACT.femalePhoneDisplay}
+                    </a>
+                    <a
+                      href={ENQUIRY_CONTACT.femaleWhatsappHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-bold text-[#0F766E] hover:underline"
+                    >
+                      WhatsApp
+                    </a>
+                  </span>
+                </div>
               </div>
             </div>
           </div>

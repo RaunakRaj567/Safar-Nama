@@ -103,7 +103,7 @@ export default function HomeClient({
                 </p>
               </div>
 
-              <div className="flex flex-col gap-2.5 sm:min-w-[290px]">
+              <div className="flex flex-col gap-2.5 sm:min-w-[320px]">
                 <a
                   href={ENQUIRY_CONTACT.phoneHref}
                   className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#0C1B2A] px-4 py-2.5 text-sm font-extrabold text-white shadow-xs transition hover:bg-[#162C44]"
@@ -120,6 +120,24 @@ export default function HomeClient({
                   <MessageCircle className="h-4 w-4" />
                   WhatsApp Enquiry ({ENQUIRY_CONTACT.phoneDisplay})
                 </a>
+                <div className="grid grid-cols-2 gap-2 pt-0.5">
+                  <a
+                    href={ENQUIRY_CONTACT.femalePhoneHref}
+                    className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-900 transition hover:bg-rose-100"
+                  >
+                    <Phone className="h-3.5 w-3.5 text-rose-600" />
+                    Female: {ENQUIRY_CONTACT.femalePhoneDisplay}
+                  </a>
+                  <a
+                    href={ENQUIRY_CONTACT.femaleWhatsappHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#0F766E] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#115E59]"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    Female WhatsApp
+                  </a>
+                </div>
                 <a
                   href={ENQUIRY_CONTACT.emailHref}
                   className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-xs font-bold text-amber-950 transition hover:bg-amber-100"
@@ -148,6 +166,24 @@ export default function HomeClient({
               </p>
               <p className="mt-1 text-xs font-semibold text-amber-300">
                 Enquiry: {ENQUIRY_CONTACT.phoneDisplay} • {ENQUIRY_CONTACT.email}
+              </p>
+              <p className="mt-0.5 text-xs font-semibold text-rose-300">
+                Female Enquiry:{" "}
+                <a
+                  href={ENQUIRY_CONTACT.femalePhoneHref}
+                  className="hover:underline"
+                >
+                  {ENQUIRY_CONTACT.femalePhoneDisplay}
+                </a>{" "}
+                •{" "}
+                <a
+                  href={ENQUIRY_CONTACT.femaleWhatsappHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-teal-300 hover:underline"
+                >
+                  WhatsApp
+                </a>
               </p>
             </div>
           </div>

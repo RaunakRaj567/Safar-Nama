@@ -3,7 +3,7 @@ export const PRICING_RULES = {
   earlyBirdPrice: 4199,
   regularOfferPrice: 4499,
   earlyBirdLimit: 50,
-  earlyBirdUiOffset: 17,
+  earlyBirdUiOffset: 28,
 } as const;
 
 /** Compute UI display values for Early Bird slot progress, including baseline UI offset. */
@@ -68,6 +68,10 @@ export const ENQUIRY_CONTACT = {
   phoneHref: "tel:+916206153480",
   whatsappHref:
     "https://wa.me/916206153480?text=Hi%20Tripsathi%2C%20I%20have%20an%20enquiry%20regarding%20the%20Manali%20-%20Kasol%20Special%20Trip.",
+  femalePhoneDisplay: "+91 63976 46597",
+  femalePhoneHref: "tel:+916397646597",
+  femaleWhatsappHref:
+    "https://wa.me/916397646597?text=Hi%20Tripsathi%2C%20I%20have%20a%20female%20enquiry%20regarding%20the%20Manali%20-%20Kasol%20Special%20Trip.",
   email: "kumarbgsrajnish1@gmail.com",
   emailHref:
     "mailto:kumarbgsrajnish1@gmail.com?subject=Tripsathi%20Manali%20-%20Kasol%20Special%20Trip%20Enquiry",

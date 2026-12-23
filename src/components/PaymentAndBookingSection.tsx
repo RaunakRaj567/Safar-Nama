@@ -567,10 +567,37 @@ export default function PaymentAndBookingSection({
                 </a>{" "}
                 •{" "}
                 <a
+                  href={ENQUIRY_CONTACT.whatsappHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#0F766E] hover:underline"
+                >
+                  WhatsApp
+                </a>{" "}
+                •{" "}
+                <a
                   href={ENQUIRY_CONTACT.emailHref}
                   className="break-all hover:underline"
                 >
                   {ENQUIRY_CONTACT.email}
+                </a>
+              </p>
+              <p className="mt-1.5 border-t border-sky-200/80 pt-1.5 font-bold">
+                <span className="text-rose-700">Female Enquiry:</span>{" "}
+                <a
+                  href={ENQUIRY_CONTACT.femalePhoneHref}
+                  className="hover:underline"
+                >
+                  {ENQUIRY_CONTACT.femalePhoneDisplay}
+                </a>{" "}
+                •{" "}
+                <a
+                  href={ENQUIRY_CONTACT.femaleWhatsappHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#0F766E] hover:underline"
+                >
+                  WhatsApp
                 </a>
               </p>
             </div>
