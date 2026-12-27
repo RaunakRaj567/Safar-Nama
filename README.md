@@ -1,29 +1,34 @@
-# SAFARNAMA – Manali Winter Trip Booking Platform
+# TRIPSATHI – Manali – Kasol Special Trip Booking Platform
 
-Mobile-first travel registration, PhonePe UPI payment collection, dynamic Early Bird pricing (first 50 verified slots at ₹3,999 → automatically switches to ₹4,200), and Admin Payment Verification + E-Ticket portal.
+Mobile-first travel registration, PhonePe UPI payment collection, dynamic Early Bird pricing (first 50 verified slots at ₹4,199 → automatically switches to ₹4,499), and Admin Payment Verification + E-Ticket portal.
 
 ## Local Quick Start
 
-```bash
-npm install
-npm run dev
-```
+1. Copy `.env.example` to `.env.local` and set strong values for `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and `JWT_SECRET`:
+   ```bash
+   cp .env.example .env.local
+   ```
+2. Install dependencies and start the development server (requires Node.js 22+):
+   ```bash
+   npm install
+   npm run dev
+   ```
 
 Open `http://localhost:3000`:
 - Public Website: `/`
 - Track Registration & Print E-Ticket: `/track`
-- Admin Verification Portal: `/admin` (default dev login in `.env.local`: `admin` / `Safarnama@2026` — **change before deploying**)
+- Admin Verification Portal: `/admin` (sign in using the `ADMIN_USERNAME` and `ADMIN_PASSWORD` configured in `.env.local`)
 
 ## Production Deployment
 
-### Option A: Vercel + Managed PostgreSQL (Neon / Supabase / Render Postgres)
-1. Push the `safarnama` folder to GitHub and import into Vercel.
+### Option A: Vercel / Netlify + Managed PostgreSQL (or Netlify Blobs)
+1. Upload or push this repository to GitHub and import into Vercel or Netlify (`netlify.toml` is included for Node 22).
 2. Add environment variables from `.env.example`:
    - `ADMIN_USERNAME`
    - `ADMIN_PASSWORD` (use a strong password)
    - `JWT_SECRET` (random 64-char secret)
-   - `DATABASE_URL` (PostgreSQL connection string — tables auto-initialize on first request)
-   - `UPI_ID` (`rajan123444@ibl`) & `UPI_PAYEE_NAME` (`RAJNISH KUMAR`)
+   - `DATABASE_URL` (PostgreSQL connection string — tables auto-initialize on first request; on Netlify, `@netlify/blobs` is supported as a fallback when `DATABASE_URL` is omitted)
+   - `UPI_ID` & `UPI_PAYEE_NAME`
 3. Optional Google Sheets & Google Drive sync:
    - Create a Google Cloud Service Account with **Google Sheets API** and **Google Drive API** enabled.
    - Share your target Google Sheet and Google Drive folder with the service account email (`Editor` role).

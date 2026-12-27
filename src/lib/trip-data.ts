@@ -3,7 +3,7 @@ export const PRICING_RULES = {
   earlyBirdPrice: 4199,
   regularOfferPrice: 4499,
   earlyBirdLimit: 50,
-  earlyBirdUiOffset: 28,
+  earlyBirdUiOffset: 38,
 } as const;
 
 /** Compute UI display values for Early Bird slot progress, including baseline UI offset. */
